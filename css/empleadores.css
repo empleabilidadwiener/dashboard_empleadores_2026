@@ -1,0 +1,74 @@
+/* css/empleadores.css — Piezas propias de la dashboard de empleadores, con los mismos colores,
+   tipografía y radios de css/styles.css (heredado de la dashboard de egresados). */
+
+.emp-seccion { margin: 8px 0 14px; }
+.emp-seccion h2 { font-size: 18px; font-weight: 800; color: #0a1b44; margin: 0 0 4px; letter-spacing: -0.01em; }
+.emp-seccion p { font-size: 13px; color: #64748b; margin: 0; line-height: 1.45; }
+
+.emp-nota {
+  display: flex; gap: 10px; align-items: flex-start;
+  font-size: 12.5px; line-height: 1.45; color: #334155;
+  background: #effafa; border: 1px solid #d4f1f1; border-radius: 8px;
+  padding: 10px 12px; margin: 10px 0 16px;
+}
+.emp-nota i { color: #07C8CC; margin-top: 2px; }
+.emp-nota-aviso { background: #fefcf0; border-color: #f6eed1; }
+.emp-nota-aviso i { color: #D99B00; }
+
+.emp-table-wrap { max-height: none; }
+.emp-table { width: 100%; font-size: 13px; }
+.emp-table tfoot td { border-top: 2px solid #e2e8f0; background: #f8fafc; }
+.emp-muted { color: #64748b; font-size: 12px; }
+
+.emp-donut-row { display: grid; grid-template-columns: minmax(150px, 210px) minmax(0, 1fr); gap: 16px; align-items: center; }
+.emp-donut-canvas { position: relative; height: 200px; }
+.emp-donut-legend { display: flex; flex-direction: column; gap: 8px; }
+.emp-legend-item { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 13px; color: #334155; }
+.emp-legend-dot { width: 12px; height: 12px; border-radius: 3px; }
+.emp-legend-value { font-weight: 700; color: #0a1b44; white-space: nowrap; }
+.emp-legend-value small { font-weight: 500; color: #64748b; }
+
+.emp-lista { margin: 0 0 6px 18px; padding: 0; font-size: 13px; color: #334155; line-height: 1.7; }
+
+.emp-ranking { margin: 0; padding: 0; list-style: none; counter-reset: rk; }
+.emp-ranking li {
+  counter-increment: rk; display: grid; grid-template-columns: 26px minmax(0, 1fr) auto auto; gap: 8px;
+  align-items: baseline; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px; color: #334155;
+}
+.emp-ranking li::before { content: counter(rk); font-weight: 800; color: #07C8CC; }
+.emp-ranking li strong { color: #0a1b44; }
+.emp-ranking li small { color: #64748b; }
+
+.emp-pie { font-size: 12px; color: #64748b; margin: 4px 0 24px; }
+
+.emp-filtros { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 14px; }
+.emp-filtros label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #475569; }
+.emp-filtros select {
+  min-width: 220px; max-width: 340px; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px;
+  font-family: 'Inter', sans-serif; font-size: 13px; color: #0a1b44; background: #fff;
+}
+
+.nav-item-carrera span:first-of-type { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+.nav-badge {
+  margin-left: auto; font-size: 11px; font-weight: 700; color: #0a1b44; background: #07C8CC;
+  border-radius: 999px; padding: 1px 8px; flex: none;
+}
+.sidebar-collapsed .nav-badge { display: none; }
+
+@media (max-width: 1200px) {
+  .exec-kpis-container { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 900px) {
+  .exec-charts-middle, .exec-charts-bottom, .exec-charts-bottom.exec-charts-bottom-2col { grid-template-columns: 1fr; }
+  .exec-kpis-container { grid-template-columns: repeat(2, 1fr); }
+  .emp-donut-row { grid-template-columns: 1fr; }
+}
+
+/* Comparativos: mapa de calor, sangría de carreras y diferencias frente al total */
+.emp-calor { display: inline-block; min-width: 58px; padding: 3px 6px; border-radius: 6px; font-weight: 700; color: #0a1b44; text-align: center; }
+.emp-sangria { padding-left: 14px; display: inline-block; }
+.emp-sube { color: #047857; font-weight: 700; }
+.emp-baja { color: #c2410c; font-weight: 700; }
+.exec-kpi-number small { font-size: 0.5em; font-weight: 600; opacity: 0.75; }
+.emp-calor-leyenda { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 11px; color: #64748b; }
+.emp-calor-barra { flex: 0 0 140px; height: 8px; border-radius: 4px; border: 1px solid #e2e8f0; }

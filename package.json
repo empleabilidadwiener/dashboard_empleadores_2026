@@ -1,0 +1,10 @@
+{
+  "name": "dashboard-empleadores-2026",
+  "private": true,
+  "description": "Dashboard de la Encuesta a Empleadores 2026 - Universidad Norbert Wiener",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "verificar": "node tools/exportar_resultados.mjs > /tmp/resultados_js.json && python3 tools/verificar_datos.py /tmp/resultados_js.json",
+    "serve": "npx --yes serve -l 8080 ."
+  }
+}

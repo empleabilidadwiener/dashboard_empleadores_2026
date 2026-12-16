@@ -1,0 +1,72 @@
+# Dashboard · Encuesta a Empleadores 2026
+
+Dashboard de la encuesta a empleadores de la Universidad Norbert Wiener (octubre – diciembre 2026, 156 empleadores).
+Usa el mismo diseño que la dashboard de egresados (`css/styles.css`, Chart.js, tarjetas `exec-*`).
+
+## Páginas
+
+| Página | Contenido |
+| --- | --- |
+| Resumen Ejecutivo | 6 KPI, satisfacción, comparación, competencias, recontratación, facultades, sector y menciones por carrera |
+| Resultados Generales | Todas las preguntas, de P1 a P13 |
+| Fortalezas y Mejoras | Categorías de P9 y P10 y las respuestas textuales con filtros |
+| Comparativos y Cruces | Puntajes promedio, comparativo por facultad y carrera, mapa de calor de competencias y cruces entre preguntas |
+| Ficha Técnica | Universo, tasa de respuesta, margen de error, canales, respuestas por semana, menciones por carrera y preguntas múltiples |
+| Por facultad y carrera (ocultas) | Una página por carrera mencionada y una por facultad, en el orden Salud → Negocios → Ingeniería → Derecho. No están en el menú: se abren desde `enlaces.html` |
+
+## Páginas ocultas por carrera y facultad
+
+`enlaces.html` lista `facultad/<slug>/` y `carrera/<slug>/`. Cada una es una copia de `index.html` que fija su vista con
+`window.VISTA_FIJA`. Se generan con:
+
+```bash
+node tools/generar_paginas_carrera.mjs
+```
+
+Hay que volver a ejecutarlo si cambia `index.html` o si la base trae carreras nuevas (las pruebas avisan si quedaron desactualizadas).
+
+## Ver la dashboard
+
+Necesita un servidor local (los navegadores no cargan módulos ni el Excel desde `file://`):
+
+```bash
+npm run serve        # o: python3 -m http.server 8080
+```
+
+y abrir `http://localhost:8080`.
+
+## Datos
+
+- `data/base_empleadores.xlsx`: base unificada y limpia **sin nombre ni teléfono** de los informantes.
+- Para actualizarla desde una nueva versión de la base original:
+
+```bash
+node tools/anonimizar_base.js "ruta/a/Encuesta Empleadores Wiener 2026 - Base unificada - Limpia.xlsx"
+```
+
+- El universo (1 079) y las fechas de cada canal están en `js/ficha.js`, porque no vienen en la base.
+
+## Reglas de cálculo
+
+- Los porcentajes se redondean a un decimal y cada distribución suma exactamente 100% (método del mayor residuo).
+- "Bueno + Excelente", "Satisfecho + Muy satisfecho" y "Cumple + Supera" se redondean como grupo y luego se reparten, así el valor de la tabla coincide con la suma de los segmentos del gráfico.
+- Facilidad de interacción (P12): el % de "Fácil + Muy fácil" se calcula sobre quienes sí hicieron gestiones (se excluye "No he realizado ninguna gestión").
+- Por carrera: la base son los empleadores que mencionaron la carrera. Quien mencionó varias carreras cuenta en cada una.
+- Carreras con menos de 10 menciones muestran un aviso de resultados referenciales.
+- Puntajes promedio: cada escala se lleva a 1–5 (P6: Muy bajo = 1 … Excelente = 5; P7: Muy insatisfecho = 1 … Muy satisfecho = 5).
+- Cruces: cada fila suma 100% y lleva entre paréntesis su número de empleadores. Muestran cómo se reparten las respuestas, no causa y efecto.
+
+## Orden y presentación
+
+- Las escalas van en su orden natural, de lo más bajo a lo más alto (satisfacción, comparación, facilidad, competencias). Los rangos de tiempo van de menor a mayor y "Más de 1 año" (que se cruza con otros rangos) va al final. Los cargos van de practicante a gerente.
+- Las categorías sin contenido concreto ("Otro", "No recuerda", "Respuesta general / no específica", "No identifica…") van siempre al final; el resto se ordena de mayor a menor.
+- En los cruces, los grupos con menos de 5 empleadores se juntan ("Otros sectores", "Otras relaciones", "Insatisfecho, muy insatisfecho o neutral", "Difícil o muy difícil") o, si no se pueden juntar, se dejan fuera con una nota. Así un solo caso no aparece como 100%.
+- La gráfica por semana muestra todas las semanas del periodo, también las que no tuvieron respuestas.
+- Barras apiladas con separación blanca entre segmentos; el número solo se escribe donde cabe (8% o más) y el resto está en el tooltip. El mapa de calor tiene leyenda con su rango real.
+
+## Validación
+
+```bash
+npm test             # 32 pruebas: cifras de la ficha, invariantes de redondeo, KPI, cruces, todas las páginas y enlaces.html
+npm run verificar    # recalcula todo en Python, sin usar el código JS: carrera por carrera, puntajes, cruces y semanas
+```
