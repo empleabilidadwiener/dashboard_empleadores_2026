@@ -23,7 +23,10 @@
 
   /**
    * Redondea una lista de conteos a porcentajes con `decimales` que suman exactamente `objetivo`
-   * (100 por defecto). Método del mayor residuo; los empates se resuelven por orden de aparición.
+   * (100 por defecto). Método del mayor residuo, con una regla extra: categorías con el mismo
+   * conteo reciben siempre el mismo porcentaje (un empate nunca se parte). Si las unidades que
+   * faltan no alcanzan para todo un grupo empatado, pasan al siguiente residuo más alto. Solo
+   * cuando no queda otra forma de sumar el objetivo se rompe un empate (por orden de aparición).
    */
   function roundLargestRemainder(counts, decimales = 1, objetivo = 100) {
     const total = counts.reduce((a, b) => a + b, 0);
@@ -31,16 +34,38 @@
     const escala = Math.pow(10, decimales);
     const unidades = Math.round(objetivo * escala);
     const exactos = counts.map(c => (c / total) * unidades);
-    const base = exactos.map(Math.floor);
+    const base = exactos.map(e => Math.floor(e + 1e-9));
     let resto = unidades - base.reduce((a, b) => a + b, 0);
-    const orden = exactos
-      .map((e, i) => ({ i, r: e - Math.floor(e) }))
-      .sort((a, b) => (b.r - a.r) || (a.i - b.i));
-    for (let k = 0; k < orden.length && resto > 0; k++) {
-      // Solo sube valores con residuo > 0, salvo que no quede otra opción.
-      if (orden[k].r > 0) { base[orden[k].i] += 1; resto -= 1; }
+    const residuo = (i) => exactos[i] - base[i];
+    // Grupos de índices con el mismo conteo y residuo > 0, de mayor a menor residuo
+    const grupos = new Map();
+    counts.forEach((c, i) => { if (residuo(i) > 1e-9) { if (!grupos.has(c)) grupos.set(c, []); grupos.get(c).push(i); } });
+    const ordenGrupos = [...grupos.values()].sort((a, b) => (residuo(b[0]) - residuo(a[0])) || (a[0] - b[0]));
+    // Se eligen grupos enteros cuyos tamaños sumen exactamente lo que falta, prefiriendo los de
+    // mayor residuo; alcanzable[k] = sumas posibles con los grupos desde k en adelante.
+    const alcanzable = [];
+    alcanzable[ordenGrupos.length] = new Set([0]);
+    for (let k = ordenGrupos.length - 1; k >= 0; k--) {
+      const s = new Set(alcanzable[k + 1]);
+      alcanzable[k + 1].forEach(v => { if (v + ordenGrupos[k].length <= resto) s.add(v + ordenGrupos[k].length); });
+      alcanzable[k] = s;
     }
-    for (let k = 0; k < orden.length && resto > 0; k++) { base[orden[k].i] += 1; resto -= 1; }
+    if (resto > 0 && alcanzable[0].has(resto)) {
+      ordenGrupos.forEach((g, k) => {
+        if (resto >= g.length && alcanzable[k + 1].has(resto - g.length)) { g.forEach(i => { base[i] += 1; }); resto -= g.length; }
+      });
+    } else {
+      for (const g of ordenGrupos) {
+        if (resto <= 0) break;
+        if (g.length <= resto) { g.forEach(i => { base[i] += 1; }); resto -= g.length; }
+      }
+    }
+    // Sin alternativa: se rompe el empate del grupo con mayor residuo (y luego cualquiera)
+    const orden = counts.map((_, i) => i).sort((a, b) => (residuo(b) - residuo(a)) || (a - b));
+    for (let k = 0; k < orden.length && resto > 0; k++) {
+      if (residuo(orden[k]) > 1e-9) { base[orden[k]] += 1; resto -= 1; }
+    }
+    for (let k = 0; k < orden.length && resto > 0; k++) { base[orden[k]] += 1; resto -= 1; }
     return base.map(b => b / escala);
   }
 

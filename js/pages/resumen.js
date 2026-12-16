@@ -42,14 +42,14 @@ export function loadResumenPage(container, registros) {
 
       <div class="exec-charts-bottom">
         ${panelGrafico('res-recontratacion', '¿Volvería a contratar talento Wiener?', `Base: ${fmtNum(ind.recontratacion.total)} empleadores`, 200)}
-        ${panelGrafico('res-facultad', 'Empleadores por facultad mencionada', `% sobre ${fmtNum(facultades.personas)} empleadores; un empleador puede mencionar más de una facultad`, 200)}
+        ${panelGrafico('res-facultad', 'Empleadores por facultad mencionada', `% sobre ${fmtNum(facultades.personas)} empleadores; un empleador puede mencionar más de una facultad`, 220)}
         ${panelGrafico('res-sector', 'Sector económico de la empresa', `Base: ${fmtNum(n)} empleadores`, 200)}
       </div>
 
       <div class="exec-panel" style="margin-bottom:22px;">
         <div class="exec-panel-title">Menciones por carrera</div>
         <p class="exec-section-desc" style="margin:-8px 0 12px 0;">Carreras de los estudiantes o egresados con los que trabajó cada empleador. ${fmtNum(carreras.menciones)} menciones de ${fmtNum(carreras.personas)} empleadores (promedio ${fmtNum(carreras.promedioPorPersona, 2)} por empleador). El % es sobre el total de menciones.</p>
-        <div class="exec-chart-canvas-wrap" style="height:${Math.max(300, carreras.etiquetas.length * 24)}px;"><canvas id="res-carreras"></canvas></div>
+        <div class="exec-chart-canvas-wrap" style="height:${Math.max(300, carreras.etiquetas.length * 30 + 30)}px;"><canvas id="res-carreras"></canvas></div>
       </div>
       ${nota('Los porcentajes se redondean a un decimal y cada distribución suma exactamente 100%. Pasa el cursor sobre un gráfico para ver el número de empleadores detrás de cada porcentaje.')}
     </div>`;

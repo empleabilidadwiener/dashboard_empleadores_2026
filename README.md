@@ -27,6 +27,8 @@ Hay que volver a ejecutarlo si cambia `index.html` o si la base trae carreras nu
 
 ## Ver la dashboard
 
+> **GitHub Pages:** el archivo vacío `.nojekyll` en la raíz es obligatorio. Sin él, Jekyll descarta `js/pages/_comun.js` (empieza con guion bajo) y la dashboard carga vacía, sin KPI ni gráficos.
+
 Necesita un servidor local (los navegadores no cargan módulos ni el Excel desde `file://`):
 
 ```bash
@@ -48,7 +50,7 @@ node tools/anonimizar_base.js "ruta/a/Encuesta Empleadores Wiener 2026 - Base un
 
 ## Reglas de cálculo
 
-- Los porcentajes se redondean a un decimal y cada distribución suma exactamente 100% (método del mayor residuo).
+- Los porcentajes se redondean a un decimal y cada distribución suma exactamente 100% (método del mayor residuo). Dos respuestas con el mismo número de casos muestran siempre el mismo porcentaje, salvo que no haya forma de cuadrar el 100% sin separarlas.
 - "Bueno + Excelente", "Satisfecho + Muy satisfecho" y "Cumple + Supera" se redondean como grupo y luego se reparten, así el valor de la tabla coincide con la suma de los segmentos del gráfico.
 - Facilidad de interacción (P12): el % de "Fácil + Muy fácil" se calcula sobre quienes sí hicieron gestiones (se excluye "No he realizado ninguna gestión").
 - Por carrera: la base son los empleadores que mencionaron la carrera. Quien mencionó varias carreras cuenta en cada una.
@@ -67,6 +69,6 @@ node tools/anonimizar_base.js "ruta/a/Encuesta Empleadores Wiener 2026 - Base un
 ## Validación
 
 ```bash
-npm test             # 32 pruebas: cifras de la ficha, invariantes de redondeo, KPI, cruces, todas las páginas y enlaces.html
+npm test             # 35 pruebas: cifras de la ficha, invariantes de redondeo, KPI, cruces, todas las páginas y enlaces.html
 npm run verificar    # recalcula todo en Python, sin usar el código JS: carrera por carrera, puntajes, cruces y semanas
 ```

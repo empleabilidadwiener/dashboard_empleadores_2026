@@ -17,6 +17,8 @@ export function gruposComparativos(registros) {
     const subFac = Calc.filtrarPorCarreras(registros, carrerasFac);
     if (!subFac.length) return;
     grupos.push({ tipo: 'facultad', nombre: fac, registros: subFac });
+    // Una facultad con una sola carrera del mismo nombre (Derecho y Ciencia Política) no repite la fila
+    if (carrerasFac.length === 1 && carrerasFac[0] === fac) return;
     carrerasFac
       .map(c => ({ c, sub: Calc.filtrarPorCarreras(registros, [c]) }))
       .filter(x => x.sub.length > 0)
@@ -117,7 +119,7 @@ export function loadComparativosPage(container, registros) {
   );
 
   const alto = (k) => Math.max(170, k * 34 + 70);
-  const ref = (g) => (g.n < Calc.N_MINIMO_REFERENCIAL ? ' <span class="emp-muted" title="Menos de 10 menciones: resultado referencial">*</span>' : '');
+  const ref = (g) => (g.n < Calc.N_MINIMO_REFERENCIAL ? ' <span class="emp-muted" title="Menos de 10 empleadores: resultado referencial">*</span>' : '');
 
   container.innerHTML = `
     <div class="resumen-ejecutivo-wrapper">
@@ -139,9 +141,9 @@ export function loadComparativosPage(container, registros) {
       </div>
       <div class="exec-panel" style="margin-bottom:18px;">
         <div class="exec-panel-title">Tabla comparativa</div>
-        <p class="exec-section-desc" style="margin:-8px 0 12px 0;">% de empleadores en cada indicador. Puntaje: promedio de 1 a 5. * Menos de ${Calc.N_MINIMO_REFERENCIAL} menciones: resultado referencial.</p>
+        <p class="exec-section-desc" style="margin:-8px 0 12px 0;">% de empleadores en cada indicador. Puntaje: promedio de 1 a 5. * Menos de ${Calc.N_MINIMO_REFERENCIAL} empleadores: resultado referencial.</p>
         ${tabla(
-          [{ titulo: 'Facultad / carrera' }, { titulo: 'Menciones', alinear: 'right' }, { titulo: 'Satisfechos', alinear: 'right' }, { titulo: 'Cumple o supera', alinear: 'right' }, { titulo: 'Volvería a contratar', alinear: 'right' }, { titulo: 'Competencias Bueno + Excelente', alinear: 'right' }, { titulo: 'Puntaje de competencias', alinear: 'right' }],
+          [{ titulo: 'Facultad / carrera' }, { titulo: 'Empleadores', alinear: 'right' }, { titulo: 'Satisfechos', alinear: 'right' }, { titulo: 'Cumple o supera', alinear: 'right' }, { titulo: 'Volvería a contratar', alinear: 'right' }, { titulo: 'Competencias Bueno + Excelente', alinear: 'right' }, { titulo: 'Puntaje de competencias', alinear: 'right' }],
           [
             [`<strong>Total general</strong>`, `<strong>${fmtNum(n)}</strong>`, `<strong>${fmtPct(ind.satisfaccionTop2.pct)}</strong>`, `<strong>${fmtPct(ind.comparacionTop2.pct)}</strong>`, `<strong>${fmtPct(ind.recontratacionSi.pct)}</strong>`, `<strong>${fmtPct(ind.competenciasGlobal.pct)}</strong>`, `<strong>${fmtPromedio(compProm)}</strong>`],
             ...grupos.map(g => {

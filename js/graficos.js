@@ -40,9 +40,14 @@
     ticks: {
       font: { ...fuente, size: 11, weight: '500' },
       color: '#475569',
+      // Todas las categorías llevan su nombre: Chart.js no debe saltarse etiquetas alternas
+      autoSkip: false,
       callback: function (v) {
         const etiqueta = this.getLabelForValue(v);
-        const max = horizontal ? 42 : 18;
+        // En barras horizontales el eje de nombres puede ocupar como máximo ~la mitad del
+        // gráfico; se parte en líneas según el ancho real para que ningún nombre quede cortado.
+        const ancho = (this.chart && this.chart.width) || 400;
+        const max = horizontal ? Math.max(14, Math.min(40, Math.floor((ancho * 0.42) / 6.3))) : 18;
         if (typeof etiqueta !== 'string' || etiqueta.length <= max) return etiqueta;
         // Parte en líneas por palabras
         const palabras = etiqueta.split(' ');
@@ -73,7 +78,8 @@
     if (!el || !root.Chart) return null;
     const { horizontal = false, color = COLORES.turquesa, colores = null, maxEje = null, etiquetaBase = 'empleadores', baseTooltip = null, ocultarCeros = false } = opciones;
     const maxPct = Math.max(0, ...dist.porcentajes);
-    const tope = maxEje || Math.min(100, Math.ceil((maxPct + 12) / 10) * 10);
+    // Tope múltiplo de 20 para que las marcas del eje (cada 20%) terminen parejas
+    const tope = maxEje || Math.min(100, Math.ceil((maxPct + 12) / 20) * 20);
     const base = baseTooltip || dist.total;
     const fondo = colores || dist.etiquetas.map(() => color);
     charts[id] = new root.Chart(el, {

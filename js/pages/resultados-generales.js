@@ -13,8 +13,11 @@ export function agruparMenores(dist, minimo, nombre = 'Otros') {
   if (agrupadas.length < 2) return { dist, agrupadas: [] };
   const etiquetas = [...mantener.map(i => dist.etiquetas[i]), nombre];
   const conteos = [...mantener.map(i => dist.conteos[i]), agrupadas.reduce((a, i) => a + dist.conteos[i], 0)];
+  // Los % salen del detalle ya redondeado ("Otros" = suma de sus filas), así el gráfico y la
+  // tabla de detalle muestran el mismo número para cada categoría y todo sigue sumando 100.
+  const porcentajes = [...mantener.map(i => dist.porcentajes[i]), Math.round(agrupadas.reduce((a, i) => a + dist.porcentajes[i], 0) * 10) / 10];
   return {
-    dist: { etiquetas, conteos, porcentajes: Calc.roundLargestRemainder(conteos), total: dist.total },
+    dist: { etiquetas, conteos, porcentajes, total: dist.total },
     agrupadas: agrupadas.map(i => `${dist.etiquetas[i]} (${dist.conteos[i]})`)
   };
 }
@@ -44,7 +47,7 @@ export function loadResultadosGeneralesPage(container, registros) {
   const motivosNo = registros.filter(r => r.motivoNo && r.recontratacion !== 'Sí');
   const cargosOtro = [...new Set(registros.map(r => r.cargoOtroTexto).filter(Boolean))];
 
-  const alto = (k) => Math.max(160, k * 28 + 30);
+  const alto = (k) => Math.max(160, k * 32 + 30);
 
   container.innerHTML = `
     <div class="resumen-ejecutivo-wrapper">

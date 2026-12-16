@@ -1186,7 +1186,10 @@ Charts.datalabelsPlugin = {
           ctx.font = `${baseFontWeight} ${baseFontSize}px ${baseFontFamily}`;
           const xCenter = element.x;
           const yTip = element.y;
-          const topLimit = chart.chartArea ? chart.chartArea.top : 0;
+          // El margen superior del layout (padding.top) está reservado para estas etiquetas
+          const padTop = chart.options.layout && chart.options.layout.padding;
+          const reservado = typeof padTop === 'number' ? padTop : ((padTop && padTop.top) || 0);
+          const topLimit = (chart.chartArea ? chart.chartArea.top : 0) - reservado;
 
           if (yTip - 16 < topLimit) {
             // Draw inside the top of the bar if top margin is tight

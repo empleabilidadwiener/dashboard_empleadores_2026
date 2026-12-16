@@ -54,7 +54,7 @@ export async function generar() {
     fs.writeFileSync(ruta(`${r.ruta}/index.html`), construirPagina(plantilla, r.nombre, r.ruta));
   });
 
-  const enlace = r => `<a href="${r.ruta}/">${escapar(r.nombre)}</a> <span class="n">(${r.n} ${r.n === 1 ? 'mención' : 'menciones'})</span>`;
+  const enlace = r => `<a href="${r.ruta}/">${escapar(r.nombre)}</a> <span class="n">(${r.n} ${r.n === 1 ? 'empleador' : 'empleadores'})</span>`;
   const secciones = rutas.filter(r => r.tipo === 'facultad').map(f =>
     `<h2>${enlace(f)}</h2>\n<ul>\n` +
     rutas.filter(r => r.tipo === 'carrera' && r.facultad === f.nombre).map(c => `  <li>${enlace(c)}</li>`).join('\n') +
@@ -67,6 +67,7 @@ export async function generar() {
   ${MARCA}
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <title>Enlaces · ${titulo}</title>
   <style>
     body { font-family: system-ui, sans-serif; max-width: 680px; margin: 32px auto; padding: 0 16px; line-height: 1.7; color: #0a1b44; }

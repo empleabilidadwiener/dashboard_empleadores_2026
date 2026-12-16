@@ -129,6 +129,68 @@ test('redondeo por mayor residuo: siempre suma exactamente 100 y se aleja < 1 d�
   }
 });
 
+test('redondeo: el mismo conteo da el mismo porcentaje (los empates no se parten)', () => {
+  // Caso real que antes mostraba 0,7% y 0,6% para 1 caso cada uno (Muy insatisfecho y Neutral)
+  const sat = Calc.distribucion(R, r => r.satisfaccion, DL.ESCALAS.satisfaccion);
+  assert.deepEqual(sat.conteos, [1, 5, 1, 117, 32]);
+  assert.deepEqual(sat.porcentajes, [0.6, 3.2, 0.6, 75, 20.6]);
+  const rel = Calc.distribucion(R, r => r.relacion, []);
+  const unicas = [sat, rel, Calc.distribucion(R, r => r.tiempo, DL.ESCALAS.tiempo), Calc.distribucion(R, r => r.sector, []),
+    Calc.distribucion(R, r => r.contacto, DL.ESCALAS.contacto), Calc.distribucion(R, r => r.facilidad, DL.ESCALAS.facilidad),
+    Calc.distribucion(R, r => r.comparacion, DL.ESCALAS.comparacion), Calc.distribucion(R, r => r.nivel, DL.ESCALAS.nivel)];
+  unicas.forEach(d => d.conteos.forEach((ci, i) => d.conteos.forEach((cj, j) => {
+    if (ci === cj) assert.equal(d.porcentajes[i], d.porcentajes[j], `${d.etiquetas[i]} / ${d.etiquetas[j]}`);
+  })));
+  // Al azar: si un empate se rompe es porque no había otra forma de sumar 100
+  const rnd = aleatorio(23);
+  for (let k = 0; k < 3000; k++) {
+    const c = Array.from({ length: 2 + Math.floor(rnd() * 7) }, () => Math.floor(rnd() * 12));
+    if (!suma(c)) continue;
+    const p = Calc.roundLargestRemainder(c);
+    assert.ok(casi(Math.round(suma(p) * 10), 1000), `${c} -> ${p}`);
+    p.forEach((v, i) => assert.ok(Math.abs(v - (c[i] / suma(c)) * 100) < 0.1 + 1e-9, `${c} -> ${p}`));
+    const unidades = 1000 - suma(c.map(x => Math.floor((x / suma(c)) * 1000 + 1e-9)));
+    const tamGrupos = [...new Set(c.filter(x => (x / suma(c)) * 1000 % 1 > 1e-9))].map(x => c.filter(y => y === x).length);
+    // ¿Existe un subconjunto de grupos completos que reparta exactamente las unidades?
+    const posible = new Set([0]);
+    tamGrupos.forEach(t => [...posible].forEach(v => posible.add(v + t)));
+    if (posible.has(unidades)) {
+      c.forEach((ci, i) => c.forEach((cj, j) => { if (ci === cj) assert.equal(p[i], p[j], `${c} -> ${p}`); }));
+    }
+  }
+});
+
+test('P5: el gráfico agrupado y la tabla de detalle muestran el mismo % para cada relación', async () => {
+  const { graficos } = await renderizar('../js/pages/resultados-generales.js', 'loadResultadosGeneralesPage');
+  const g = graficos.find(x => x.id === 'rg-relacion').config.data;
+  const base = Calc.distribucion(R, r => r.relacion, []);
+  let otros = 0;
+  base.etiquetas.forEach((e, i) => {
+    const k = g.labels.indexOf(e);
+    if (k >= 0) assert.equal(g.datasets[0].data[k], base.porcentajes[i], e);
+    else otros += base.porcentajes[i];
+  });
+  const iOtros = g.labels.indexOf('Otros');
+  if (iOtros >= 0) assert.ok(casi(g.datasets[0].data[iOtros], Math.round(otros * 10) / 10, 1e-9));
+  assert.ok(casi(Math.round(suma(g.datasets[0].data) * 10), 1000));
+});
+
+test('gráficos: ninguna etiqueta de categoría se salta y el eje de % termina en una marca', async () => {
+  for (const [modulo, fn] of [['../js/pages/resumen.js', 'loadResumenPage'], ['../js/pages/resultados-generales.js', 'loadResultadosGeneralesPage'],
+    ['../js/pages/cualitativo.js', 'loadCualitativoPage'], ['../js/pages/comparativos.js', 'loadComparativosPage'], ['../js/pages/ficha-tecnica.js', 'loadFichaTecnicaPage']]) {
+    const { graficos } = await renderizar(modulo, fn);
+    graficos.filter(x => x.config.type === 'bar').forEach(({ id, config }) => {
+      const horiz = config.options.indexAxis === 'y';
+      const cat = config.options.scales[horiz ? 'y' : 'x'];
+      const val = config.options.scales[horiz ? 'x' : 'y'];
+      assert.equal(cat.ticks.autoSkip, false, `${id}: autoSkip`);
+      if (val && val.max !== undefined && val.ticks && val.ticks.stepSize) {
+        assert.equal(val.max % val.ticks.stepSize, 0, `${id}: tope ${val.max} no es múltiplo de ${val.ticks.stepSize}`);
+      }
+    });
+  }
+});
+
 test('redondeo jerárquico: top-2 = suma de sus segmentos y la fila suma 100', () => {
   const rnd = aleatorio(11);
   for (let k = 0; k < 2000; k++) {
@@ -382,10 +444,18 @@ test('comparativos: tabla, gráfico por facultad y mapa de calor = indicadores d
       assert.ok(html.includes(`title="${Calc.fmtNum(n)} de ${Calc.fmtNum(sub.length)}">${Calc.fmtPct(Calc.pct(n, sub.length))}<`), `${f} / ${c}`);
     });
   });
-  // Cada carrera mencionada aparece en la tabla comparativa con su número de menciones
+  // Cada carrera mencionada aparece UNA vez en la tabla comparativa, con su nombre y su número
+  // de empleadores. Una facultad de una sola carrera con el mismo nombre no repite la fila.
+  const { corto, esc } = await import('../js/pages/_comun.js');
   DL.CARRERAS.filter(c => PUBLICADO.menciones[c.nombre] > 0).forEach(c => {
-    assert.ok(new RegExp(`emp-sangria">[^<]+</span>(?: <span[^>]*>\\*</span>)?</td>\\s*<td[^>]*>${PUBLICADO.menciones[c.nombre]}<`).test(html), `${c.nombre} en la tabla`);
+    const unica = DL.getFacultadForCarrera(c.nombre) === c.nombre && DL.carrerasDeFacultad(c.nombre).length === 1;
+    const nombre = esc(unica ? c.nombre : corto(c.nombre));
+    const celda = unica ? `<strong>${nombre}</strong>` : `<span class="emp-sangria">${nombre}</span>`;
+    const n = PUBLICADO.menciones[c.nombre];
+    const re = new RegExp(`${celda.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?: <span[^>]*>\\*</span>)?</td>\\s*<td[^>]*>(?:<strong>)?${n}<`, 'g');
+    assert.equal((html.match(re) || []).length, 1, `${c.nombre} en la tabla`);
   });
+  assert.ok(html.includes('>Empleadores</th>') && !html.includes('>Menciones</th>'), 'La columna cuenta empleadores');
   // "Aceptable o menos" = 100 − Bueno/Excelente, con su conteo
   const bajas = graficos.find(g => g.id === 'cmp-bajas').config.data;
   bajas.labels.forEach((c, i) => {
@@ -494,7 +564,7 @@ test('carreras y facultades: fuera del menú y cada una con su página en enlace
     const sinGenerado = pagina.replace(`\n  ${MARCA}\n  <base href="../../">`, '')
       .replace(/<title>.*? · /, '<title>').replace(/\s*<script>window\.VISTA_FIJA = [^<]*<\/script>/, '');
     assert.equal(sinGenerado, index, `${r.ruta} desactualizada: ejecuta node tools/generar_paginas_carrera.mjs`);
-    assert.ok(enlaces.includes(`(${r.n} ${r.n === 1 ? 'mención' : 'menciones'})`), `${r.ruta}: n en enlaces`);
+    assert.ok(enlaces.includes(`(${r.n} ${r.n === 1 ? 'empleador' : 'empleadores'})`), `${r.ruta}: n en enlaces`);
   }
   assert.ok(leer('js/app.js').includes('window.VISTA_FIJA'), 'El router atiende la vista fija');
 });
