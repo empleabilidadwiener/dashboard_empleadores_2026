@@ -1,5 +1,5 @@
 // js/pages/resumen.js — Resumen ejecutivo de la Encuesta a Empleadores 2026.
-import { encabezado, kpi, panelGrafico, panelDona, panelHtml, tablaTop2Competencias, filasCompetencias, indicadores, conEtiquetasCortas, fmtPct, fmtNum, nota, promedioCompetencias, fmtPromedio } from './_comun.js';
+import { encabezado, kpi, panelGrafico, panelDona, panelHtml, tablaTop2Competencias, filasCompetencias, indicadores, conEtiquetasCortas, invertirEscala, fmtPct, fmtNum, nota, promedioCompetencias, fmtPromedio, textoOtrasCarreras } from './_comun.js';
 import { FICHA } from '../ficha.js';
 
 export function loadResumenPage(container, registros) {
@@ -48,14 +48,15 @@ export function loadResumenPage(container, registros) {
 
       <div class="exec-panel" style="margin-bottom:22px;">
         <div class="exec-panel-title">Menciones por carrera</div>
-        <p class="exec-section-desc" style="margin:-8px 0 12px 0;">Carreras de los estudiantes o egresados con los que trabajó cada empleador. ${fmtNum(carreras.menciones)} menciones de ${fmtNum(carreras.personas)} empleadores (promedio ${fmtNum(carreras.promedioPorPersona, 2)} por empleador). El % es sobre el total de menciones.</p>
-        <div class="exec-chart-canvas-wrap" style="height:${Math.max(300, carreras.etiquetas.length * 30 + 30)}px;"><canvas id="res-carreras"></canvas></div>
+        <p class="exec-section-desc" style="margin:-8px 0 12px 0;">Carreras de los estudiantes o egresados con los que trabajó cada empleador. ${fmtNum(carreras.menciones)} menciones de ${fmtNum(carreras.personas)} empleadores (promedio ${fmtNum(carreras.promedioPorPersona, 2)} por empleador). Se muestra el número de menciones y su % sobre el total.</p>
+        <div class="exec-chart-canvas-wrap" style="height:${Math.max(340, carreras.etiquetas.length * 36 + 32)}px;"><canvas id="res-carreras"></canvas></div>
+        ${textoOtrasCarreras(registros)}
       </div>
       ${nota('Los porcentajes se redondean a un decimal y cada distribución suma exactamente 100%. Pasa el cursor sobre un gráfico para ver el número de empleadores detrás de cada porcentaje.')}
     </div>`;
 
   G.barras('res-satisfaccion', ind.satisfaccion, { colores: G.PALETA_ESCALA_5 });
-  G.dona('res-comparacion', conEtiquetasCortas(ind.comparacion), { colores: G.PALETA_ESCALA_4, idLeyenda: 'res-comparacion-leyenda' });
+  G.dona('res-comparacion', invertirEscala(conEtiquetasCortas(ind.comparacion)), { colores: [...G.PALETA_ESCALA_4].reverse(), idLeyenda: 'res-comparacion-leyenda' });
   const top2 = [...ind.competencias].sort((a, b) => b.top2 - a.top2 || a.competencia.localeCompare(b.competencia));
   G.barras('res-competencias', {
     etiquetas: top2.map(c => c.competencia),
@@ -72,5 +73,14 @@ export function loadResumenPage(container, registros) {
     porcentajes: carreras.pctMenciones,
     conteos: carreras.conteos,
     total: carreras.menciones
-  }, { horizontal: true, etiquetaBase: 'menciones' });
+  }, {
+    horizontal: true,
+    etiquetaBase: 'menciones',
+    usarConteos: true,
+    formatoEtiqueta: (_, i, d) => `${fmtNum(d.conteos[i])} (${fmtPct(d.porcentajes[i])})`,
+    tamanoEtiqueta: 12.5,
+    tamanoEje: 12.5,
+    colorEje: '#1e293b',
+    paddingDerecha: 108
+  });
 }

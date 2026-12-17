@@ -1,9 +1,16 @@
 // js/pages/cualitativo.js — Fortalezas, oportunidades de mejora y motivos de dificultad, con las
 // respuestas textuales de cada categoría (sin nombre de empresa ni del informante).
-import { encabezado, panelGrafico, seccion, nota, tabla, esc, fmtPct, fmtNum } from './_comun.js';
+import { encabezado, panelGrafico, panelHtml, seccion, nota, tabla, esc, fmtNum } from './_comun.js';
 import { multipleSobrePersonas } from './resultados-generales.js';
 
-let estado = { pregunta: 'fortalezas', categoria: 'Todas', carrera: 'Todas' };
+function tablaTextos(registros, campoTxt, campoCat) {
+  const filas = registros.filter(r => r[campoTxt]);
+  return `<p class="exec-section-desc" style="margin:-4px 0 10px 0;">${fmtNum(filas.length)} respuestas</p>` +
+    tabla(
+      [{ titulo: 'Respuesta del empleador' }, { titulo: 'Categorías' }, { titulo: 'Sector' }],
+      filas.map(r => [esc(r[campoTxt]), esc(r[campoCat].join(' · ')), esc(r.sector)])
+    );
+}
 
 export function loadCualitativoPage(container, registros) {
   const { Calc, DataLoader: DL, Graficos: G } = window;
@@ -24,8 +31,6 @@ export function loadCualitativoPage(container, registros) {
     });
   }
 
-  const carrerasMencionadas = DL.CARRERAS.map(c => c.nombre).filter(c => registros.some(r => r.carreras.includes(c)));
-
   container.innerHTML = `
     <div class="resumen-ejecutivo-wrapper">
       ${encabezado('Fortalezas y oportunidades de mejora', 'Respuestas abiertas (P9 y P10) agrupadas en categorías')}
@@ -37,57 +42,13 @@ export function loadCualitativoPage(container, registros) {
         ? nota('Las categorías calculadas desde la base no coinciden con la hoja "Categorías": ' + esc(difiere.join('; ')), 'aviso')
         : nota('Los conteos por categoría coinciden con la hoja "Categorías" de la base.')) : ''}
 
-      ${seccion('Respuestas textuales', 'Filtra por pregunta, categoría o carrera para leer lo que dijeron los empleadores.')}
-      <div class="exec-panel" style="margin-bottom:22px;">
-        <div class="emp-filtros">
-          <label>Pregunta
-            <select id="cu-pregunta">
-              <option value="fortalezas">P9. Fortalezas</option>
-              <option value="mejoras">P10. Oportunidades de mejora</option>
-            </select>
-          </label>
-          <label>Categoría <select id="cu-categoria"></select></label>
-          <label>Carrera
-            <select id="cu-carrera">
-              <option value="Todas">Todas</option>
-              ${carrerasMencionadas.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}
-            </select>
-          </label>
-        </div>
-        <div id="cu-textos"></div>
+      ${seccion('Respuestas textuales', 'Respuestas abiertas registradas en P9 (Fortalezas) y P10 (Oportunidades de mejora).')}
+      <div style="display:flex;flex-direction:column;gap:18px;margin-bottom:22px;">
+        ${panelHtml('P9. Fortalezas', tablaTextos(registros, 'fortalezaTexto', 'fortalezas'))}
+        ${panelHtml('P10. Oportunidades de mejora', tablaTextos(registros, 'mejoraTexto', 'mejoras'))}
       </div>
     </div>`;
 
   G.barras('cu-fortalezas', multipleSobrePersonas(fortalezas), { horizontal: true });
   G.barras('cu-mejoras', multipleSobrePersonas(mejoras), { horizontal: true, color: G.COLORES.navy });
-
-  const selP = document.getElementById('cu-pregunta');
-  const selC = document.getElementById('cu-categoria');
-  const selK = document.getElementById('cu-carrera');
-  selP.value = estado.pregunta;
-  selK.value = estado.carrera;
-
-  const llenarCategorias = () => {
-    const d = estado.pregunta === 'fortalezas' ? fortalezas : mejoras;
-    selC.innerHTML = `<option value="Todas">Todas</option>` + d.etiquetas.map(e => `<option value="${esc(e)}">${esc(e)}</option>`).join('');
-    if (!d.etiquetas.includes(estado.categoria)) estado.categoria = 'Todas';
-    selC.value = estado.categoria;
-  };
-  const pintar = () => {
-    const campoCat = estado.pregunta === 'fortalezas' ? 'fortalezas' : 'mejoras';
-    const campoTxt = estado.pregunta === 'fortalezas' ? 'fortalezaTexto' : 'mejoraTexto';
-    const filas = registros
-      .filter(r => r[campoTxt])
-      .filter(r => estado.categoria === 'Todas' || r[campoCat].includes(estado.categoria))
-      .filter(r => estado.carrera === 'Todas' || r.carreras.includes(estado.carrera));
-    document.getElementById('cu-textos').innerHTML =
-      `<p class="exec-section-desc" style="margin-bottom:10px;">${fmtNum(filas.length)} respuestas</p>` +
-      tabla([{ titulo: 'Respuesta del empleador' }, { titulo: 'Categorías' }, { titulo: 'Sector' }],
-        filas.map(r => [esc(r[campoTxt]), esc(r[campoCat].join(' · ')), esc(r.sector)]));
-  };
-  selP.addEventListener('change', () => { estado.pregunta = selP.value; llenarCategorias(); pintar(); });
-  selC.addEventListener('change', () => { estado.categoria = selC.value; pintar(); });
-  selK.addEventListener('change', () => { estado.carrera = selK.value; pintar(); });
-  llenarCategorias();
-  pintar();
 }

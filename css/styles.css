@@ -4163,9 +4163,9 @@ body.editing-mode-active [data-editable-id]:focus {
   font-weight: 800;
   margin: 0;
   color: #ffffff;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
+  line-height: 1.25;
   letter-spacing: -0.01em;
 }
 
@@ -4173,9 +4173,9 @@ body.editing-mode-active [data-editable-id]:focus {
   font-size: 12px;
   color: #94a3b8;
   margin: 2px 0 0 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
+  line-height: 1.35;
 }
 
 .chart-fullscreen-controls {

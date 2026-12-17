@@ -9,7 +9,7 @@ Usa el mismo diseño que la dashboard de egresados (`css/styles.css`, Chart.js, 
 | --- | --- |
 | Resumen Ejecutivo | 6 KPI, satisfacción, comparación, competencias, recontratación, facultades, sector y menciones por carrera |
 | Resultados Generales | Todas las preguntas, de P1 a P13 |
-| Fortalezas y Mejoras | Categorías de P9 y P10 y las respuestas textuales con filtros |
+| Fortalezas y Mejoras | Categorías de P9 y P10 y las respuestas textuales (sin filtros) |
 | Comparativos y Cruces | Puntajes promedio, comparativo por facultad y carrera, mapa de calor de competencias y cruces entre preguntas |
 | Ficha Técnica | Universo, tasa de respuesta, margen de error, canales, respuestas por semana, menciones por carrera y preguntas múltiples |
 | Por Carrera | Una pestaña en el menú por cada carrera mencionada, agrupadas por facultad en el orden Salud → Negocios → Ingeniería → Derecho, con su número de menciones |
@@ -68,7 +68,8 @@ node tools/anonimizar_base.js "ruta/a/Encuesta Empleadores Wiener 2026 - Base un
 - Las categorías sin contenido concreto ("Otro", "No recuerda", "Respuesta general / no específica", "No identifica…") van siempre al final; el resto se ordena de mayor a menor.
 - En los cruces, los grupos con menos de 5 empleadores se juntan ("Otros sectores", "Otras relaciones", "Insatisfecho, muy insatisfecho o neutral", "Difícil o muy difícil") o, si no se pueden juntar, se dejan fuera con una nota. Así un solo caso no aparece como 100%.
 - La gráfica por semana muestra todas las semanas del periodo, también las que no tuvieron respuestas.
-- Barras apiladas con separación blanca entre segmentos; el número solo se escribe donde cabe (8% o más) y el resto está en el tooltip. El mapa de calor tiene leyenda con su rango real.
+- Barras apiladas con separación blanca entre segmentos; el número solo se escribe donde cabe de verdad (medido en píxeles, con tamaño de letra reducido si hace falta) y el resto queda en el tooltip y la tabla. El mapa de calor tiene leyenda con su rango real.
+- En competencias, las barras apiladas llevan a la derecha el bloque de total positivo ("Bueno + Excelente"); rankings y tablas muestran también el número de menciones, no solo el porcentaje.
 
 ## Validación
 

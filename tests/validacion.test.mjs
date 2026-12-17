@@ -328,17 +328,16 @@ for (const [nombre, modulo, fn] of [
 
 test('ficha técnica muestra las cifras publicadas', async () => {
   const { html } = await renderizar('../js/pages/ficha-tecnica.js', 'loadFichaTecnicaPage');
-  ['14,5%', '±7,3%', '1 079', '>197<', '>189<', '>242<', '>194<', '1,26'].forEach(t => assert.ok(html.includes(t), `Falta ${t}`));
+  ['14,5%', '±7,3%', '1 079', '>195<', '>189<', '>242<', '>194<', '1,25'].forEach(t => assert.ok(html.includes(t), `Falta ${t}`));
 });
 
-test('cualitativo: el filtro de respuestas textuales funciona', async () => {
-  await renderizar('../js/pages/cualitativo.js', 'loadCualitativoPage');
-  const sel = document.getElementById('cu-categoria');
-  sel.value = 'Puntualidad';
-  sel.dispatch('change');
-  const txt = document.getElementById('cu-textos').innerHTML;
-  const n = R.filter(r => r.fortalezaTexto && r.fortalezas.includes('Puntualidad')).length;
-  assert.ok(txt.includes(`>${n} respuestas<`), 'Conteo de respuestas filtradas');
+test('cualitativo: muestra las respuestas textuales de fortalezas y mejoras sin filtros', async () => {
+  const { html } = await renderizar('../js/pages/cualitativo.js', 'loadCualitativoPage');
+  assert.ok(!html.includes('emp-filtros'), 'No debe mostrar filtros');
+  const nFort = R.filter(r => r.fortalezaTexto).length;
+  const nMej = R.filter(r => r.mejoraTexto).length;
+  assert.ok(html.includes(`>${nFort} respuestas<`), 'Conteo de respuestas de fortalezas');
+  assert.ok(html.includes(`>${nMej} respuestas<`), 'Conteo de respuestas de mejoras');
 });
 
 test('cada carrera mencionada y cada facultad generan su página con la base correcta', async () => {

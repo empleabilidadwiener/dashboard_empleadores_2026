@@ -22,10 +22,10 @@ export const PUBLICADO = {
   tasaRespuesta: 14.5,
   margenError: 7.3,
   canales: { BPO: 138, 'Redes Sociales': 12, Web: 6 },
-  carrerasPorEmpleador: { 1: 126, 2: 22, 3: 6, 4: 1, 5: 1 },
-  totalMencionesCarrera: 197,
-  promedioCarreras: 1.26,
-  multiples: { P2: 197, P3: 189, P9: 242, P10: 194, 'P12.1': 18 },
+  carrerasPorEmpleador: { 1: 128, 2: 20, 3: 6, 4: 1, 5: 1 },
+  totalMencionesCarrera: 195,
+  promedioCarreras: 1.25,
+  multiples: { P2: 195, P3: 189, P9: 242, P10: 194, 'P12.1': 18 },
   personasP12_1: 12,
   menciones: {
     'Farmacia y Bioquímica': 45,
@@ -45,7 +45,7 @@ export const PUBLICADO = {
     'Derecho y Ciencia Política': 4,
     'Nutrición y Dietética': 3,
     'Otras carreras': 3,
-    'No recuerda': 2,
+    'No recuerda': 0,
     'Obstetricia': 0
   }
 };

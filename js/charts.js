@@ -851,61 +851,96 @@ const Charts = {
     }
 
     const container = document.getElementById('chart-fullscreen-canvas-container');
+    const srcOpts = sourceChart.config.options || {};
+    const srcPlugins = srcOpts.plugins || {};
+    const type = sourceChart.config.type || 'bar';
+    const isHorizontal = srcOpts.indexAxis === 'y';
+    const isDoughnut = type === 'doughnut' || type === 'pie';
     const numLabels = (sourceChart.data && sourceChart.data.labels) ? sourceChart.data.labels.length : 0;
-    const isHorizontal = sourceChart.config.options?.indexAxis === 'y';
+    const numDatasets = (sourceChart.data && sourceChart.data.datasets) ? sourceChart.data.datasets.length : 0;
+    const esApilado = Boolean(srcOpts.scales?.x?.stacked || srcOpts.scales?.y?.stacked || (sourceChart.data.datasets || []).some(d => d.stack));
 
-    // Altura dinámica amplia para listas largas de categorías (e.g. 16 carreras)
+    // En el modal no existe la columna lateral de totales: se usa todo el ancho para el gráfico.
+    // Para listas horizontales largas se fija la altura real y se deja que el cuerpo del modal
+    // haga scroll, en lugar de comprimir todas las filas en una pantalla.
     if (container) {
-      if (isHorizontal && numLabels > 8) {
-        container.style.height = `${Math.max(520, numLabels * 42)}px`;
+      if (isHorizontal) {
+        const fila = window.innerWidth < 500 ? 54 : 48;
+        container.style.flex = '0 0 auto';
+        container.style.height = `${Math.max(420, numLabels * fila)}px`;
+      } else if (isDoughnut) {
+        container.style.flex = '0 0 auto';
+        container.style.height = '420px';
       } else {
-        container.style.height = '480px';
+        container.style.flex = '0 0 auto';
+        container.style.height = '420px';
       }
     }
 
-    // Clonar configuración con mejoras para alta resolución y móvil
-    const type = sourceChart.config.type || 'bar';
     const clonedData = JSON.parse(JSON.stringify(sourceChart.data));
-    const clonedOptions = JSON.parse(JSON.stringify(sourceChart.config.options || {}));
 
-    clonedOptions.responsive = true;
-    clonedOptions.maintainAspectRatio = false;
-    clonedOptions.animation = false; // Rápida apertura
-
-    // Si tiene plugins o datalabels, preservarlos
-    if (!clonedOptions.plugins) clonedOptions.plugins = {};
-    if (!clonedOptions.plugins.legend) clonedOptions.plugins.legend = {};
-    clonedOptions.plugins.legend.display = true;
-    clonedOptions.plugins.legend.position = isHorizontal ? 'top' : 'bottom';
-    clonedOptions.plugins.legend.labels = {
-      boxWidth: 14,
-      font: { size: 12, weight: '600' },
-      padding: 12
-    };
-
-    // Ajustar escalas
-    if (clonedOptions.scales) {
-      Object.keys(clonedOptions.scales).forEach(key => {
-        const scale = clonedOptions.scales[key];
-        if (!scale.ticks) scale.ticks = {};
-        scale.ticks.font = { size: 12, weight: '500' };
-        // No truncar etiquetas en fullscreen
-        scale.ticks.callback = function(val, index) {
-          const l = this.chart.data.labels;
-          if (l && l[index] !== undefined) return l[index];
-          return val;
-        };
+    // Las escalas del gráfico original ya traen los callbacks de formato y de ajuste de
+    // etiquetas (porcentajes en el eje de valores, nombres partidos en líneas en el eje de
+    // categorías). Se conservan esas funciones en vez de serializar las opciones.
+    const clonedScales = {};
+    if (srcOpts.scales) {
+      Object.keys(srcOpts.scales).forEach(key => {
+        const src = srcOpts.scales[key] || {};
+        const scale = { ...src };
+        scale.ticks = { ...(src.ticks || {}) };
+        scale.ticks.font = { family: "'Inter', sans-serif", size: 11, weight: '500' };
+        scale.ticks.color = src.ticks?.color || '#475569';
+        if (scale.ticks.autoSkip === undefined) scale.ticks.autoSkip = false;
+        if (key === 'y' && !isHorizontal && typeof scale.ticks.callback !== 'function') {
+          scale.ticks.callback = v => `${v}%`;
+        }
+        if (key === 'x' && !isHorizontal) {
+          if (scale.ticks.maxRotation === undefined) scale.ticks.maxRotation = 45;
+          if (scale.ticks.minRotation === undefined) scale.ticks.minRotation = 0;
+        }
+        if (src.grid && typeof src.grid === 'object') scale.grid = { ...src.grid };
+        clonedScales[key] = scale;
       });
     }
 
-    const ctx = canvas.getContext('2d');
-    const plugins = sourceChart.config.plugins || (Charts.datalabelsPlugin ? [Charts.datalabelsPlugin] : []);
+    const clonedOptions = {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      indexAxis: isHorizontal ? 'y' : 'x',
+      layout: isHorizontal
+        ? { padding: { top: 8, left: 4, right: esApilado ? 16 : 42, bottom: 0 } }
+        : { padding: { top: 28, left: 4, right: 10, bottom: 0 } },
+      plugins: {
+        legend: {
+          display: isDoughnut || numDatasets > 1,
+          position: 'bottom',
+          labels: {
+            boxWidth: 14,
+            font: { size: 11, weight: '600' },
+            padding: 10,
+            color: '#334155'
+          }
+        },
+        tooltip: srcPlugins.tooltip || {},
+        datalabels: {
+          ...(srcPlugins.datalabels || {}),
+          display: true,
+          // Sin la columna de totales, las etiquetas van dentro de su segmento/barra o al
+          // final de la barra; las que no quepan siguen disponibles en la tabla y el tooltip.
+          evitarFuera: esApilado,
+          font: { family: "'Inter', sans-serif", size: 11, weight: '700' }
+        }
+      },
+      scales: clonedScales
+    };
 
+    const ctx = canvas.getContext('2d');
     this.fullscreenChartInstance = new Chart(ctx, {
       type: type,
       data: clonedData,
       options: clonedOptions,
-      plugins: plugins
+      plugins: [Charts.datalabelsPlugin]
     });
   },
 
@@ -1036,6 +1071,30 @@ if (typeof document !== 'undefined') {
   }
 }
 
+// Devuelve el color de texto (blanco o azul marino) con mayor contraste sobre un fondo.
+Charts.colorTexto = function colorTexto(bg) {
+  const s = String(bg || '').trim();
+  let rgb = null;
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(s);
+  if (hex) {
+    let h = hex[1];
+    if (h.length === 3) h = h.split('').map(c => c + c).join('');
+    rgb = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
+  } else {
+    const fn = /^rgba?\(([^)]+)\)$/i.exec(s);
+    if (fn) rgb = fn[1].split(',').slice(0, 3).map(v => Number(v.trim()));
+  }
+  if (!rgb || rgb.some(v => !Number.isFinite(v))) return '#0a1b44';
+  const lin = rgb.map(v => {
+    const c = Math.min(255, Math.max(0, v)) / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  const lum = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+  const blanco = 1.05 / (lum + 0.05);
+  const marino = (lum + 0.05) / (0.0122 + 0.05);
+  return blanco >= marino ? '#ffffff' : '#0a1b44';
+};
+
 // Custom Chart.js plugin: data labels on bars and charts
 Charts.datalabelsPlugin = {
   id: 'datalabels',
@@ -1052,6 +1111,7 @@ Charts.datalabelsPlugin = {
     const baseFontFamily = font.family || "'Inter', sans-serif";
 
     const isHorizontal = chart.options.indexAxis === 'y';
+    const etiquetasFueraPermitidas = opts.evitarFuera !== true;
     const isStacked = Boolean(
       chart.options.scales?.x?.stacked ||
       chart.options.scales?.y?.stacked ||
@@ -1072,7 +1132,8 @@ Charts.datalabelsPlugin = {
         let label = null;
         if (typeof opts.formatter === 'function') {
           try {
-            label = opts.formatter(numVal, dataset, i);
+            // Convención de chartjs-plugin-datalabels: (valor, contexto) con dataIndex/dataset/chart.
+            label = opts.formatter(numVal, { dataIndex: i, datasetIndex: di, dataset, chart });
           } catch (e) {
             label = `${Math.round(numVal)}%`;
           }
@@ -1084,9 +1145,7 @@ Charts.datalabelsPlugin = {
         if (!label) return;
 
         const bgRaw = Array.isArray(dataset.backgroundColor) ? dataset.backgroundColor[i] : dataset.backgroundColor;
-        const bgNorm = String(bgRaw || '').trim().toUpperCase();
-        const isLightBg = bgNorm === '#D1D5DB' || bgNorm === '#88E788' || bgNorm === '#E5E7EB' || bgNorm === '#F1F5F9' || bgNorm === '#F3F4F6';
-        const contrastInsideColor = isLightBg ? '#0a1b44' : (opts.color || '#ffffff');
+        const contrastInsideColor = Charts.colorTexto(bgRaw);
 
         if (isStacked) {
           // Stacked bars: el texto va centrado DENTRO del segmento cuando entra. Si el
@@ -1101,33 +1160,40 @@ Charts.datalabelsPlugin = {
           ctx.textBaseline = 'middle';
           const textDims = ctx.measureText(label);
 
+          // El texto se dibuja dentro del tramo solo si cabe de verdad (medido en píxeles).
+          // Si no cabe, se prueba un tamaño algo menor; si aun así no cabe, no se fuerza:
+          // se queda en el tooltip para evitar solapes. El último tramo del stack puede
+          // dibujarse afuera a la derecha cuando hay espacio libre.
+          const cabeDentro = (ancho, margen = 8) => {
+            if (ancho >= ctx.measureText(label).width + margen) return baseFontSize;
+            for (let tam = baseFontSize - 1; tam >= 9; tam--) {
+              ctx.font = `700 ${tam}px ${baseFontFamily}`;
+              if (ancho >= ctx.measureText(label).width + 4) {
+                ctx.font = `700 ${baseFontSize}px ${baseFontFamily}`;
+                return tam;
+              }
+            }
+            ctx.font = `700 ${baseFontSize}px ${baseFontFamily}`;
+            return 0;
+          };
           if (isHorizontal) {
             const segWidth = Math.abs(element.x - element.base);
             const segEnd = Math.max(element.x, element.base);
             const segStart = Math.min(element.x, element.base);
-            if (segWidth >= textDims.width + 8) {
+            const tam = cabeDentro(segWidth);
+            if (tam) {
+              ctx.font = `700 ${tam}px ${baseFontFamily}`;
               ctx.textAlign = 'center';
               ctx.fillStyle = contrastInsideColor;
               ctx.fillText(label, (segStart + segEnd) / 2, element.y);
-            } else if (isLastDataset) {
+              ctx.font = `700 ${baseFontSize}px ${baseFontFamily}`;
+            } else if (isLastDataset && etiquetasFueraPermitidas) {
               const rightLimit = chart.width ? chart.width - 4 : (chart.chartArea ? chart.chartArea.right : 0);
+              ctx.font = `700 ${baseFontSize}px ${baseFontFamily}`;
               ctx.fillStyle = '#1e293b';
               if (segEnd + textDims.width + 6 <= rightLimit) {
                 ctx.textAlign = 'left';
                 ctx.fillText(label, segEnd + 4, element.y);
-              } else {
-                // Sin espacio a la derecha (barra al 100%): a la izquierda quedaría encima del
-                // segmento vecino y parecería suyo. Se prueba con letra más chica dentro del
-                // propio tramo; si tampoco entra, el valor queda solo en el tooltip.
-                for (let tam = baseFontSize - 1; tam >= 9; tam--) {
-                  ctx.font = `700 ${tam}px ${baseFontFamily}`;
-                  if (ctx.measureText(label).width + 4 <= segWidth) {
-                    ctx.textAlign = 'center';
-                    ctx.fillStyle = contrastInsideColor;
-                    ctx.fillText(label, (segStart + segEnd) / 2, element.y);
-                    break;
-                  }
-                }
               }
             }
           } else {
@@ -1138,7 +1204,7 @@ Charts.datalabelsPlugin = {
             if (segHeight >= baseFontSize + 6) {
               ctx.fillStyle = contrastInsideColor;
               ctx.fillText(label, element.x, (segTop + segBottom) / 2);
-            } else if (isLastDataset) {
+            } else if (isLastDataset && etiquetasFueraPermitidas) {
               const topLimit = chart.chartArea ? chart.chartArea.top : 0;
               ctx.fillStyle = '#1e293b';
               if (segTop - baseFontSize - 4 >= topLimit) {
@@ -1151,13 +1217,16 @@ Charts.datalabelsPlugin = {
             }
           }
         } else if (isDoughnut) {
-          // Center of doughnut/pie segment
+          // Centro del segmento de dona; solo si el arco tiene ancho suficiente para el texto.
           let posX, posY;
+          ctx.font = `700 ${baseFontSize}px ${baseFontFamily}`;
+          const dims = ctx.measureText(label);
           if (element.startAngle !== undefined && element.endAngle !== undefined && element.innerRadius !== undefined && element.outerRadius !== undefined) {
             const angleDiff = Math.abs(element.endAngle - element.startAngle);
-            if (angleDiff < 0.25) return; // Slice too small to fit label
             const midAngle = (element.startAngle + element.endAngle) / 2;
             const midRadius = (element.innerRadius + element.outerRadius) / 2;
+            const arco = angleDiff * midRadius;
+            if (arco < dims.width + 6 || (element.outerRadius - element.innerRadius) < baseFontSize + 4) return;
             posX = element.x + Math.cos(midAngle) * midRadius;
             posY = element.y + Math.sin(midAngle) * midRadius;
           } else {
@@ -1165,7 +1234,6 @@ Charts.datalabelsPlugin = {
             posX = pos.x;
             posY = pos.y;
           }
-          ctx.font = `700 ${baseFontSize}px ${baseFontFamily}`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillStyle = contrastInsideColor;
@@ -1205,7 +1273,7 @@ Charts.datalabelsPlugin = {
             // Draw inside the top of the bar if top margin is tight
             ctx.textAlign = 'center';
             ctx.textBaseline = 'top';
-            ctx.fillStyle = '#ffffff';
+            ctx.fillStyle = contrastInsideColor;
             ctx.fillText(label, xCenter, yTip + 4);
           } else {
             // Draw outside at the tip of the bar

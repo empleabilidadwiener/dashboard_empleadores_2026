@@ -119,6 +119,7 @@ export function loadComparativosPage(container, registros) {
   );
 
   const alto = (k) => Math.max(170, k * 34 + 70);
+  const facultadesHorizontal = window.innerWidth < 700;
   const ref = (g) => (g.n < Calc.N_MINIMO_REFERENCIAL ? ' <span class="emp-muted" title="Menos de 10 empleadores: resultado referencial">*</span>' : '');
 
   container.innerHTML = `
@@ -137,7 +138,7 @@ export function loadComparativosPage(container, registros) {
       ${seccion('1. Comparativo por facultad y carrera', 'Base: empleadores que mencionaron la carrera o alguna carrera de la facultad. Un empleador que mencionó varias carreras cuenta en cada una.')}
       <div class="exec-panel" style="margin-bottom:18px;">
         <div class="exec-panel-title">Indicadores principales por facultad</div>
-        <div class="exec-chart-canvas-wrap" style="height:300px;"><canvas id="cmp-facultades"></canvas></div>
+        <div class="exec-chart-canvas-wrap" style="height:${facultadesHorizontal ? 380 : 300}px;"><canvas id="cmp-facultades" role="img" aria-label="Indicadores principales por facultad"></canvas></div>
       </div>
       <div class="exec-panel" style="margin-bottom:18px;">
         <div class="exec-panel-title">Tabla comparativa</div>
@@ -198,7 +199,7 @@ export function loadComparativosPage(container, registros) {
     { nombre: 'Cumple o supera', porcentajes: facultades.map(f => f.ind.comparacionTop2.pct), conteos: facultades.map(f => f.ind.comparacionTop2.n), totales: facultades.map(f => f.ind.comparacionTop2.total) },
     { nombre: 'Volvería a contratar', porcentajes: facultades.map(f => f.ind.recontratacionSi.pct), conteos: facultades.map(f => f.ind.recontratacionSi.n), totales: facultades.map(f => f.ind.recontratacionSi.total) },
     { nombre: 'Competencias Bueno + Excelente', porcentajes: facultades.map(f => f.ind.competenciasGlobal.pct), conteos: facultades.map(f => f.ind.competenciasGlobal.n), totales: facultades.map(f => f.ind.competenciasGlobal.total) }
-  ], { etiquetaBase: 'respuestas' });
+  ], { etiquetaBase: 'respuestas', horizontal: facultadesHorizontal });
 
   const colRec = [G.COLORES.turquesa, G.COLORES.gris, G.COLORES.rojo];
   G.apiladas100('cmp-rec-facultad', conN(recPorFacultad), E.recontratacion, { paleta: colRec });

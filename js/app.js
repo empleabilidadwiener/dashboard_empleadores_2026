@@ -3,15 +3,15 @@
 // Las carreras mencionadas aparecen como pestañas en el menú (sección "Por Carrera"), agrupadas
 // por facultad en el orden Salud → Negocios → Ingeniería → Derecho. Las páginas estáticas
 // carrera/<slug>/ y facultad/<slug>/ (con window.VISTA_FIJA) siguen disponibles para enlaces directos.
-import { loadResumenPage } from './pages/resumen.js?v=20261216c';
-import { loadFichaTecnicaPage } from './pages/ficha-tecnica.js?v=20261216c';
-import { loadResultadosGeneralesPage } from './pages/resultados-generales.js?v=20261216c';
-import { loadCarreraPage } from './pages/carrera.js?v=20261216c';
-import { loadCualitativoPage } from './pages/cualitativo.js?v=20261216c';
-import { loadComparativosPage } from './pages/comparativos.js?v=20261216c';
-import { rutasPorCarrera } from './rutas.js?v=20261216c';
+import { loadResumenPage } from './pages/resumen.js?v=20261216f';
+import { loadFichaTecnicaPage } from './pages/ficha-tecnica.js?v=20261216f';
+import { loadResultadosGeneralesPage } from './pages/resultados-generales.js?v=20261216f';
+import { loadCarreraPage } from './pages/carrera.js?v=20261216f';
+import { loadCualitativoPage } from './pages/cualitativo.js?v=20261216f';
+import { loadComparativosPage } from './pages/comparativos.js?v=20261216f';
+import { rutasPorCarrera } from './rutas.js?v=20261216f';
 
-const DATA_URL = 'data/base_empleadores.xlsx?v=20261216c';
+const DATA_URL = 'data/base_empleadores.xlsx?v=20261216f';
 
 const App = {
   currentPage: 'resumen',
@@ -129,7 +129,9 @@ const App = {
       history.pushState(null, '', '#' + page);
     }
     document.querySelectorAll('.nav-item, .bottom-nav-item[data-page]').forEach(item => {
-      item.classList.toggle('active', item.dataset.page === page);
+      const activo = item.dataset.page === page;
+      item.classList.toggle('active', activo);
+      if (activo && item.closest('.sidebar-nav')) item.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     });
     document.getElementById('sidebar')?.classList.remove('open');
     document.getElementById('sidebar-overlay')?.classList.remove('active');

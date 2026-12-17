@@ -183,7 +183,8 @@
         const otras = clean(r[map.otraCarrera]);
         const otrasLista = otras ? splitList(otras) : [];
         otrasLista.forEach(() => carreras.push(OTRAS_CARRERAS));
-        if (clean(r[map.noRecuerdaCarrera])) carreras.push(NO_RECUERDA);
+        // Solo se considera "No recuerda" cuando el empleador no marcó ninguna carrera
+        if (carreras.length === 0 && clean(r[map.noRecuerdaCarrera])) carreras.push(NO_RECUERDA);
         if (carreras.length === 0) avisos.push(`Fila ${nro}: no tiene ninguna carrera marcada.`);
 
         const cargos = [];

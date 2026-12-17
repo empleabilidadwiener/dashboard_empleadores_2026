@@ -1,7 +1,7 @@
 // js/pages/resultados-generales.js — Resultados de todas las preguntas (P1 a P13) con la base completa.
 import {
   encabezado, panelGrafico, panelDona, panelHtml, tabla, tablaDistribucion, tablaTop2Competencias, filasCompetencias,
-  indicadores, conEtiquetasCortas, corto, seccion, nota, esc, fmtPct, fmtNum
+  indicadores, conEtiquetasCortas, corto, seccion, nota, esc, fmtPct, fmtNum, textoOtrasCarreras
 } from './_comun.js';
 
 /** Agrupa categorías con menos de `minimo` casos en "Otros" (solo para presentar). */
@@ -62,6 +62,7 @@ export function loadResultadosGeneralesPage(container, registros) {
         <div class="exec-panel-title">P2. Carreras de los estudiantes o egresados con los que trabajó</div>
         <p class="exec-section-desc" style="margin:-8px 0 12px 0;">Respuesta múltiple. % sobre ${fmtNum(carreras.personas)} empleadores (no suma 100%). ${fmtNum(carreras.menciones)} menciones en total; el detalle por menciones está en la Ficha técnica.</p>
         <div class="exec-chart-canvas-wrap" style="height:${alto(carreras.etiquetas.length)}px;"><canvas id="rg-carreras"></canvas></div>
+        ${textoOtrasCarreras(registros)}
       </div>
       <div class="exec-charts-bottom exec-charts-bottom-2col">
         ${panelGrafico('rg-cargos', 'P3. Cargos que ocuparon', `De practicante a gerente. Respuesta múltiple: % sobre ${fmtNum(cargos.personas)} empleadores (no suma 100%) · ${fmtNum(cargos.menciones)} menciones`, alto(cargos.etiquetas.length),
@@ -104,7 +105,7 @@ export function loadResultadosGeneralesPage(container, registros) {
 
       ${seccion('6. Interacción con la Universidad (P12 y P13)')}
       <div class="exec-charts-bottom exec-charts-bottom-2col">
-        ${panelGrafico('rg-facilidad', 'P12. Facilidad para interactuar con la Universidad', `Base: ${fmtNum(ind.facilidadTodos.total)} empleadores. Entre los ${fmtNum(ind.facilidad.total)} que realizaron alguna gestión, ${fmtPct(ind.facilidadTop2.pct)} lo encontró fácil o muy fácil.`, alto(ind.facilidadTodos.etiquetas.length))}
+        ${panelGrafico('rg-facilidad', 'P12. Facilidad para interactuar con la Universidad', `Base: ${fmtNum(ind.facilidadTodos.total)} empleadores. Entre los ${fmtNum(ind.facilidad.total)} que realizaron alguna gestión, ${fmtPct(ind.facilidadTop2.pct)} lo encontró fácil o muy fácil.`, 260)}
         ${panelGrafico('rg-dificultades', 'P12.1. Motivos de la dificultad', `Respuesta múltiple de quienes marcaron Difícil o Muy difícil: ${fmtNum(dificultades.personas)} empleadores · ${fmtNum(dificultades.menciones)} menciones. % sobre personas.`, alto(dificultades.etiquetas.length))}
       </div>
       <div class="exec-charts-bottom exec-charts-bottom-2col">
@@ -121,13 +122,16 @@ export function loadResultadosGeneralesPage(container, registros) {
   G.barras('rg-cargos', multipleSobrePersonas({ ...cargos, etiquetas: cargos.etiquetas.map(corto) }), H);
   G.barras('rg-tiempo', tiempo, H);
   G.barras('rg-relacion', relacion.dist, H);
-  G.apiladas100('rg-competencias', filasCompetencias(ind.competencias), E.competencia);
+  G.apiladas100('rg-competencias', filasCompetencias(ind.competencias), E.competencia, {
+    etiquetaBase: 'menciones',
+    bloqueDerecha: { titulo: ['Bueno +', 'Excelente'], subtitulo: '(Total positivos)' }
+  });
   G.barras('rg-satisfaccion', ind.satisfaccion, { colores: G.PALETA_ESCALA_5 });
   G.barras('rg-comparacion', conEtiquetasCortas(ind.comparacion), { colores: G.PALETA_ESCALA_4 });
   G.barras('rg-fortalezas', multipleSobrePersonas(fortalezas), H);
   G.barras('rg-mejoras', multipleSobrePersonas(mejoras), { ...H, color: G.COLORES.navy });
   G.barras('rg-recontratacion', ind.recontratacion, { colores: [G.COLORES.turquesa, G.COLORES.gris, G.COLORES.rojo], maxEje: 100 });
-  G.barras('rg-facilidad', conEtiquetasCortas(ind.facilidadTodos), { ...H, colores: ['#e76f51', '#f4a261', '#D1D5DB', '#07C8CC', '#0a1b44', '#94a3b8'] });
+  G.barras('rg-facilidad', conEtiquetasCortas(ind.facilidadTodos), { colores: ['#e76f51', '#f4a261', '#D1D5DB', '#07C8CC', '#0a1b44', '#94a3b8'] });
   G.barras('rg-dificultades', multipleSobrePersonas(dificultades), { ...H, color: G.COLORES.dorado, maxEje: 100 });
   G.barras('rg-contacto', conEtiquetasCortas(contacto), H);
 }

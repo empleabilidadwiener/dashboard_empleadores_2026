@@ -847,6 +847,19 @@ Para la plataforma EmpleaKit, los claims se adaptan al contexto de empleabilidad
 
 ---
 
+## 19. Reglas para Dashboards de Encuestas y Reportes
+
+1. **Empezar siempre por lo positivo en gráficos de dona y sus leyendas**: NUNCA iniciar por la categoría negativa (ni en las porciones del gráfico ni en la lista de la leyenda). Ordenar de positivo a negativo (p. ej., *Supera*, *Cumple*, *Cumple parcialmente*, *No cumple*).
+2. **Bloque resumen a la derecha en barras apiladas al 100% de evaluación**: En evaluaciones de competencias o escalas similares, incluir dentro del mismo gráfico la columna derecha alineada fila por fila con el total positivo (p. ej., *Bueno + Excelente*), encabezado navy (`#0a1b44`) y celdas en tinte suave (`#dff3f4`).
+3. **Conteos + porcentajes y accesibilidad en menciones**: Cuando los porcentajes individuales sean pequeños y generen barras muy cortas (como en rankings de carreras), graficar por **número de menciones** (`N`) y rotular cada barra con `N (X,X%)`, usando tipografía legible (`>= 12.5px`), alto contraste (`#1e293b` / `#0a1b44`) y altura generosa por fila (`>= 36px`).
+4. **Gráfico de columnas para facilidad de interacción**: Presentar escalas como *Facilidad para interactuar con la Universidad* en **columnas verticales** (no barras horizontales).
+5. **Limpieza de datos y transparencia en categorías abiertas**:
+   - No considerar `"No recuerda"` cuando el registro ya tenga otra respuesta válida en la misma pregunta de opción múltiple; solo contar `"No recuerda"` si no existe ninguna otra selección.
+   - Si existe la categoría `"Otras carreras"`, mostrar debajo del gráfico los nombres específicos de esas carreras.
+   - En vistas de respuestas textuales abiertas, presentar las tablas directamente sin filtros innecesarios cuando se requiera lectura directa.
+
+---
+
 ## Notas para Agentes de IA
 
 Si eres un agente de IA trabajando en este proyecto:

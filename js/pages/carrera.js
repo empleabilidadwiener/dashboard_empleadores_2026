@@ -78,7 +78,7 @@ export function loadCarreraPage(container, todos, { tipo, nombre }) {
       </div>
 
       <div class="exec-charts-middle">
-        ${panelGrafico('car-competencias', 'Satisfacción con competencias', 'Calificación de cada competencia; cada barra suma 100%', 520)}
+        ${panelGrafico('car-competencias', 'Satisfacción con competencias', 'Calificación de cada competencia; cada barra suma 100%', 550)}
         ${panelHtml('Competencia | Suma (Bueno + Excelente)', tablaCompetenciasVsGeneral(ind.competencias, indGeneral.competencias), 'La última columna compara con el total de la encuesta, en puntos porcentuales.')}
       </div>
 
@@ -95,7 +95,7 @@ export function loadCarreraPage(container, todos, { tipo, nombre }) {
       </div>
 
       <div class="exec-charts-bottom exec-charts-bottom-2col">
-        ${panelGrafico('car-facilidad', 'Facilidad para interactuar con la Universidad', `Base: ${fmtNum(ind.facilidadTodos.total)}`, Math.max(160, ind.facilidadTodos.etiquetas.length * 28 + 30))}
+        ${panelGrafico('car-facilidad', 'Facilidad para interactuar con la Universidad', `Base: ${fmtNum(ind.facilidadTodos.total)}`, 240)}
         ${panelGrafico('car-contacto', '¿Le gustaría que la Universidad lo contacte?', `Base: ${fmtNum(contacto.total)}`, Math.max(160, contacto.etiquetas.length * 28 + 30))}
       </div>
 
@@ -110,13 +110,16 @@ export function loadCarreraPage(container, todos, { tipo, nombre }) {
   if (detalleFacultad) G.barras('car-detalle', multipleSobrePersonas(detalleFacultad), { horizontal: true, maxEje: 100 });
   G.barras('car-satisfaccion', ind.satisfaccion, { colores: G.PALETA_ESCALA_5, maxEje: 100, etiquetaBase: 'menciones' });
   G.barras('car-recontratacion', ind.recontratacion, { colores: [G.COLORES.turquesa, G.COLORES.gris, G.COLORES.rojo], maxEje: 100, etiquetaBase: 'menciones' });
-  G.apiladas100('car-competencias', filasCompetencias(ind.competencias), E.competencia, { etiquetaBase: 'menciones' });
+  G.apiladas100('car-competencias', filasCompetencias(ind.competencias), E.competencia, {
+    etiquetaBase: 'menciones',
+    bloqueDerecha: { titulo: ['Bueno +', 'Excelente'], subtitulo: '(Total positivos)' }
+  });
   G.barras('car-comparacion', conEtiquetasCortas(ind.comparacion), { colores: G.PALETA_ESCALA_4, maxEje: 100, etiquetaBase: 'menciones' });
   G.dona('car-nivel', nivel, { idLeyenda: 'car-nivel-leyenda', etiquetaBase: 'menciones' });
   G.barras('car-sector', sector, { horizontal: true, maxEje: 100, etiquetaBase: 'menciones' });
   G.barras('car-cargos', multipleSobrePersonas({ ...cargos, etiquetas: cargos.etiquetas.map(corto) }), { horizontal: true, maxEje: 100, etiquetaBase: 'menciones' });
   G.barras('car-tiempo', tiempo, { horizontal: true, maxEje: 100, etiquetaBase: 'menciones' });
-  G.barras('car-facilidad', conEtiquetasCortas(ind.facilidadTodos), { horizontal: true, maxEje: 100, etiquetaBase: 'menciones', colores: ind.facilidadTodos.etiquetas.map(e => COLOR_FACILIDAD[e] || '#94a3b8') });
+  G.barras('car-facilidad', conEtiquetasCortas(ind.facilidadTodos), { maxEje: 100, etiquetaBase: 'menciones', colores: ind.facilidadTodos.etiquetas.map(e => COLOR_FACILIDAD[e] || '#94a3b8') });
   G.barras('car-contacto', conEtiquetasCortas(contacto), { horizontal: true, maxEje: 100, etiquetaBase: 'menciones' });
 }
 

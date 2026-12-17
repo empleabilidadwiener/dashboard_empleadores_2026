@@ -17,8 +17,25 @@
 
 .emp-table-wrap { max-height: none; }
 .emp-table { width: 100%; font-size: 13px; }
+/* En esta dashboard las tablas son de lectura: el texto se parte en líneas en vez de
+   recortarse con "…" u obligar a desplazarse horizontalmente en escritorio. */
+.emp-table th,
+.emp-table td {
+  white-space: normal; overflow: visible; text-overflow: clip; max-width: none;
+  overflow-wrap: break-word; vertical-align: top;
+}
+.emp-table th { line-height: 1.3; }
+.emp-table td { line-height: 1.4; }
+/* Las celdas numéricas de la derecha no necesitan partirse: "113 de 156" va en una línea. */
+.emp-table td[style*="text-align:right"] { white-space: nowrap; }
+/* En las rejillas de dos columnas la tabla es estrecha: menos aire lateral para que quepan todas las columnas. */
+.exec-charts-middle .emp-table th,
+.exec-charts-middle .emp-table td,
+.exec-charts-bottom .emp-table th,
+.exec-charts-bottom .emp-table td { padding-left: 8px; padding-right: 8px; }
 .emp-table tfoot td { border-top: 2px solid #e2e8f0; background: #f8fafc; }
 .emp-muted { color: #64748b; font-size: 12px; }
+.emp-table-hint { display: none; }
 
 /* Dona y leyenda lado a lado; si la tarjeta es angosta (p. ej. tres por fila en las páginas por
    carrera), la leyenda baja debajo de la dona en vez de aplastarse y montar el texto sobre el %. */
@@ -50,27 +67,46 @@
   font-family: 'Inter', sans-serif; font-size: 13px; color: #0a1b44; background: #fff;
 }
 
-.nav-item-carrera { padding-left: 18px; font-size: 13px; }
-.nav-item-carrera i { font-size: 14px; }
-.nav-item-carrera span:first-of-type { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
-.nav-facultad {
-  padding: 8px 12px 2px 14px; font-size: 11px; font-weight: 700; letter-spacing: 0.4px;
-  text-transform: uppercase; color: rgba(255, 255, 255, 0.62);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+.nav-item-carrera { padding: 7px 10px 7px 14px; font-size: 12.5px; line-height: 1.25; align-items: center; }
+.nav-item-carrera i { font-size: 14px; width: 16px; margin-right: 8px; }
+.nav-item-carrera span:first-of-type {
+  overflow: visible; text-overflow: clip; white-space: normal;
+  flex: 1 1 auto; min-width: 0; overflow-wrap: break-word;
 }
-.nav-badge {
-  margin-left: auto; font-size: 11px; font-weight: 700; color: #0a1b44; background: #07C8CC;
-  border-radius: 999px; padding: 1px 8px; flex: none;
+.nav-facultad {
+  padding: 9px 12px 2px 14px; font-size: 11px; font-weight: 700; letter-spacing: 0.35px;
+  text-transform: uppercase; color: rgba(255, 255, 255, 0.74);
+  white-space: normal; overflow: visible; line-height: 1.25;
+}
+.nav-item .nav-badge {
+  margin-left: 8px; font-size: 11px; font-weight: 800; color: #0a1b44; background: #07C8CC;
+  border-radius: 999px; padding: 1px 7px; flex: 0 0 auto; min-width: 26px; text-align: center;
+  overflow: visible; text-overflow: clip; white-space: nowrap; line-height: 1.5;
 }
 .sidebar-collapsed .nav-badge { display: none; }
 
-@media (max-width: 1200px) {
+@media (max-width: 1680px) {
   .exec-kpis-container { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 900px) {
   .exec-charts-middle, .exec-charts-bottom, .exec-charts-bottom.exec-charts-bottom-2col { grid-template-columns: 1fr; }
   .exec-kpis-container { grid-template-columns: repeat(2, 1fr); }
   .emp-donut-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 420px) {
+  .exec-kpis-container { grid-template-columns: 1fr; }
+  .exec-kpi-box { min-height: 0; padding: 12px 14px; }
+}
+@media (max-width: 640px) {
+  .emp-table-wrap { padding-left: 8px; padding-right: 8px; }
+  .emp-table-hint { display: block; margin: -4px 0 8px; font-size: 12px; color: #64748b; }
+  .emp-table { font-size: 12px; }
+  .emp-table th,
+  .emp-table td,
+  .exec-charts-middle .emp-table th,
+  .exec-charts-middle .emp-table td,
+  .exec-charts-bottom .emp-table th,
+  .exec-charts-bottom .emp-table td { padding: 8px 6px; }
 }
 
 /* Comparativos: mapa de calor, sangría de carreras y diferencias frente al total */

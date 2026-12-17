@@ -31,7 +31,7 @@ export function panelGrafico(id, titulo, descripcion = '', alto = 240, extra = '
     <div class="exec-panel">
       <div class="exec-panel-title">${titulo}</div>
       ${descripcion ? `<p class="exec-section-desc" style="margin:-8px 0 12px 0;">${descripcion}</p>` : ''}
-      <div class="exec-chart-canvas-wrap" style="height:${alto}px;"><canvas id="${id}"></canvas></div>
+      <div class="exec-chart-canvas-wrap" style="height:${alto}px;"><canvas id="${id}" role="img" aria-label="${esc(titulo)}"></canvas></div>
       ${extra}
     </div>`;
 }
@@ -42,7 +42,7 @@ export function panelDona(id, titulo, descripcion = '') {
       <div class="exec-panel-title">${titulo}</div>
       ${descripcion ? `<p class="exec-section-desc" style="margin:-8px 0 12px 0;">${descripcion}</p>` : ''}
       <div class="emp-donut-row">
-        <div class="emp-donut-canvas"><canvas id="${id}"></canvas></div>
+        <div class="emp-donut-canvas"><canvas id="${id}" role="img" aria-label="${esc(titulo)}"></canvas></div>
         <div class="emp-donut-legend" id="${id}-leyenda"></div>
       </div>
     </div>`;
@@ -59,8 +59,11 @@ export function panelHtml(titulo, html, descripcion = '') {
 
 /** Tabla simple. columnas: [{titulo, alinear}], filas: arrays de celdas (HTML ya escapado). */
 export function tabla(columnas, filas, pie = null) {
+  const pista = columnas.length >= 5
+    ? '<p class="emp-table-hint">Desliza la tabla horizontalmente para ver todas las columnas →</p>'
+    : '';
   return `
-    <div class="table-container emp-table-wrap">
+    ${pista}<div class="table-container emp-table-wrap">
       <table class="data-table emp-table">
         <thead><tr>${columnas.map(c => `<th style="text-align:${c.alinear || 'left'}">${c.titulo}</th>`).join('')}</tr></thead>
         <tbody>${filas.map(f => `<tr>${f.map((v, i) => `<td style="text-align:${columnas[i].alinear || 'left'}">${v}</td>`).join('')}</tr>`).join('')}</tbody>
@@ -104,6 +107,12 @@ export const CORTO = {
 };
 export const corto = (e) => CORTO[e] || e;
 export const conEtiquetasCortas = (dist) => ({ ...dist, etiquetas: dist.etiquetas.map(corto) });
+export const invertirEscala = (dist) => ({
+  ...dist,
+  etiquetas: [...dist.etiquetas].reverse(),
+  conteos: [...dist.conteos].reverse(),
+  porcentajes: [...dist.porcentajes].reverse()
+});
 
 /**
  * Indicadores principales de un grupo de registros (toda la base o una carrera).
@@ -149,6 +158,16 @@ export function indicadores(registros) {
   };
 }
 
+export function textoOtrasCarreras(registros) {
+  const conteos = new Map();
+  registros.flatMap(r => r.otrasCarrerasTexto || []).forEach(c => conteos.set(c, (conteos.get(c) || 0) + 1));
+  if (!conteos.size) return '';
+  const lista = [...conteos.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([nombre, n]) => (n > 1 ? `${nombre} (${fmtNum(n)})` : nombre));
+  return nota(`<strong>* Otras carreras:</strong> ${esc(lista.join(', '))}.`);
+}
+
 /** Tabla "Competencia | Bueno + Excelente" ordenada de mayor a menor, como en la referencia. */
 export function tablaTop2Competencias(competencias) {
   const filas = [...competencias].sort((a, b) => b.top2 - a.top2 || a.competencia.localeCompare(b.competencia));
@@ -162,7 +181,7 @@ export function tablaTop2Competencias(competencias) {
 export function filasCompetencias(competencias) {
   return [...competencias]
     .sort((a, b) => b.top2 - a.top2 || a.competencia.localeCompare(b.competencia))
-    .map(c => ({ etiqueta: c.competencia, porcentajes: c.porcentajes, conteos: c.conteos, total: c.total }));
+    .map(c => ({ etiqueta: c.competencia, porcentajes: c.porcentajes, conteos: c.conteos, total: c.total, top2: c.top2 }));
 }
 
 /** Puntaje promedio (1 a 5) de todas las calificaciones de competencias de un grupo. */
