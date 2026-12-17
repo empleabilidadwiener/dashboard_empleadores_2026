@@ -242,7 +242,10 @@
    * Devuelve [{ etiqueta, conteos[], porcentajes[], total }] (filas vacías omitidas).
    */
   function cruce(registros, getFila, ordenFilas, getCol, escala, opciones = {}) {
-    const { decimales = 1, incluirOtrasFilas = true } = opciones;
+    const { decimales = 1, incluirOtrasFilas = true, grupo = null } = opciones;
+    // `grupo`: opciones de la escala que forman el indicador de la fila (p. ej. Satisfecho + Muy
+    // satisfecho). Se redondean primero como grupo, así la barra muestra el mismo % que las tablas.
+    const idxGrupo = grupo ? grupo.map(g => escala.indexOf(g)).filter(i => i >= 0) : null;
     const mapa = new Map();
     registros.forEach(r => {
       const filas = [].concat(getFila(r)).filter(v => v !== null && v !== undefined && v !== '');
@@ -261,7 +264,10 @@
       .filter(f => mapa.has(f) && suma(mapa.get(f)) > 0)
       .map(f => {
         const conteos = mapa.get(f);
-        return { etiqueta: f, conteos, porcentajes: roundLargestRemainder(conteos, decimales), total: suma(conteos) };
+        const porcentajes = idxGrupo && idxGrupo.length
+          ? roundHierarchical(conteos, idxGrupo, decimales).porcentajes
+          : roundLargestRemainder(conteos, decimales);
+        return { etiqueta: f, conteos, porcentajes, total: suma(conteos) };
       });
   }
   const suma = (a) => a.reduce((x, y) => x + y, 0);

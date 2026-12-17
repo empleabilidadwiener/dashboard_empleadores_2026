@@ -83,12 +83,12 @@ export function loadComparativosPage(container, registros) {
   const porBajas = [...detalleComp].sort((a, b) => b.bajas - a.bajas || a.competencia.localeCompare(b.competencia));
 
   // --- Cruces -----------------------------------------------------------------------------
-  const satPorNivel = Calc.cruce(registros, r => r.nivel, E.nivel, r => r.satisfaccion, E.satisfaccion);
-  const compPorNivel = Calc.cruce(registros, r => r.nivel, E.nivel, r => r.comparacion, E.comparacion);
+  const satPorNivel = Calc.cruce(registros, r => r.nivel, E.nivel, r => r.satisfaccion, E.satisfaccion, { grupo: DL.POSITIVOS.satisfaccion });
+  const compPorNivel = Calc.cruce(registros, r => r.nivel, E.nivel, r => r.comparacion, E.comparacion, { grupo: DL.POSITIVOS.comparacion });
   // Grupos con menos de 5 empleadores: se juntan (o se dejan fuera si no se pueden juntar)
   // para que un solo caso no aparezca como 100%
   const MIN_GRUPO = 5;
-  const satPorTiempoTodos = Calc.cruce(registros, r => r.tiempo, E.tiempo, r => r.satisfaccion, E.satisfaccion);
+  const satPorTiempoTodos = Calc.cruce(registros, r => r.tiempo, E.tiempo, r => r.satisfaccion, E.satisfaccion, { grupo: DL.POSITIVOS.satisfaccion });
   // "Más de 1 año" se cruza con los rangos 1-2, 3-5 y más de 5 años, así que no se puede juntar con ninguno
   const satPorTiempo = satPorTiempoTodos.filter(f => f.total >= MIN_GRUPO);
   const tiempoFuera = satPorTiempoTodos.filter(f => f.total < MIN_GRUPO);
@@ -96,18 +96,18 @@ export function loadComparativosPage(container, registros) {
   const sectoresPrincipales = conteoSector.etiquetas.filter((e, i) => conteoSector.conteos[i] >= MIN_GRUPO && e !== 'Otro' && e !== 'Sin dato');
   const sectoresAgrupados = conteoSector.etiquetas.filter(e => !sectoresPrincipales.includes(e));
   const grupoSector = (r) => (sectoresPrincipales.includes(r.sector) ? r.sector : 'Otros sectores');
-  const satPorSector = Calc.cruce(registros, grupoSector, [...sectoresPrincipales, 'Otros sectores'], r => r.satisfaccion, E.satisfaccion);
+  const satPorSector = Calc.cruce(registros, grupoSector, [...sectoresPrincipales, 'Otros sectores'], r => r.satisfaccion, E.satisfaccion, { grupo: DL.POSITIVOS.satisfaccion });
   // P5: relaciones con 5 casos o más por separado; el resto en "Otras relaciones"
   const conteoRelacion = Calc.distribucion(registros, r => r.relacion, []);
   const relacionesPrincipales = conteoRelacion.etiquetas.filter((e, i) => conteoRelacion.conteos[i] >= MIN_GRUPO && e !== 'Sin dato');
   const grupoRelacion = (r) => (relacionesPrincipales.includes(r.relacion) ? r.relacion : 'Otras relaciones');
-  const satPorRelacion = Calc.cruce(registros, grupoRelacion, [...relacionesPrincipales, 'Otras relaciones'], r => r.satisfaccion, E.satisfaccion);
-  const recPorNivel = Calc.cruce(registros, r => r.nivel, E.nivel, r => r.recontratacion, E.recontratacion);
+  const satPorRelacion = Calc.cruce(registros, grupoRelacion, [...relacionesPrincipales, 'Otras relaciones'], r => r.satisfaccion, E.satisfaccion, { grupo: DL.POSITIVOS.satisfaccion });
+  const recPorNivel = Calc.cruce(registros, r => r.nivel, E.nivel, r => r.recontratacion, E.recontratacion, { grupo: ['Sí'] });
   // Filas en el mismo orden que las escalas del resto de la dashboard (de negativo a positivo);
   // los niveles con menos de 5 empleadores se juntan con el vecino del mismo lado de la escala.
   const SAT_BAJA = 'Insatisfecho, muy insatisfecho o neutral';
   const grupoSat = (r) => (['Muy insatisfecho', 'Insatisfecho', 'Ni satisfecho ni insatisfecho'].includes(r.satisfaccion) ? SAT_BAJA : r.satisfaccion);
-  const recPorSat = Calc.cruce(registros, grupoSat, [SAT_BAJA, 'Satisfecho', 'Muy satisfecho'], r => r.recontratacion, E.recontratacion, { incluirOtrasFilas: false });
+  const recPorSat = Calc.cruce(registros, grupoSat, [SAT_BAJA, 'Satisfecho', 'Muy satisfecho'], r => r.recontratacion, E.recontratacion, { incluirOtrasFilas: false, grupo: ['Sí'] });
   const FAC_BAJA = 'Difícil o muy difícil';
   const grupoFacilidad = (r) => (['Muy difícil', 'Difícil'].includes(r.facilidad) ? FAC_BAJA : r.facilidad);
   const ordenFacilidad = [FAC_BAJA, 'Ni fácil ni difícil', 'Fácil', 'Muy fácil', DL.FACILIDAD_SIN_GESTION];
@@ -115,7 +115,7 @@ export function loadComparativosPage(container, registros) {
   const recPorFacultad = Calc.cruce(
     registros,
     r => [...new Set(r.carreras.map(c => DL.getFacultadForCarrera(c)).filter(Boolean))],
-    DL.FACULTADES, r => r.recontratacion, E.recontratacion, { incluirOtrasFilas: false }
+    DL.FACULTADES, r => r.recontratacion, E.recontratacion, { incluirOtrasFilas: false, grupo: ['Sí'] }
   );
 
   const alto = (k) => Math.max(170, k * 34 + 70);

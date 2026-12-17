@@ -20,9 +20,11 @@
 .emp-table tfoot td { border-top: 2px solid #e2e8f0; background: #f8fafc; }
 .emp-muted { color: #64748b; font-size: 12px; }
 
-.emp-donut-row { display: grid; grid-template-columns: minmax(150px, 210px) minmax(0, 1fr); gap: 16px; align-items: center; }
-.emp-donut-canvas { position: relative; height: 200px; }
-.emp-donut-legend { display: flex; flex-direction: column; gap: 8px; }
+/* Dona y leyenda lado a lado; si la tarjeta es angosta (p. ej. tres por fila en las páginas por
+   carrera), la leyenda baja debajo de la dona en vez de aplastarse y montar el texto sobre el %. */
+.emp-donut-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; align-items: center; }
+.emp-donut-canvas { position: relative; height: 200px; flex: 1 1 150px; max-width: 210px; }
+.emp-donut-legend { display: flex; flex-direction: column; gap: 8px; flex: 1 1 190px; min-width: 0; }
 .emp-legend-item { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 13px; color: #334155; }
 .emp-legend-dot { width: 12px; height: 12px; border-radius: 3px; }
 .emp-legend-value { font-weight: 700; color: #0a1b44; white-space: nowrap; }

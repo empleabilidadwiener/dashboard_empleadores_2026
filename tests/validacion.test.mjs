@@ -175,6 +175,23 @@ test('P5: el gráfico agrupado y la tabla de detalle muestran el mismo % para ca
   assert.ok(casi(Math.round(suma(g.datasets[0].data) * 10), 1000));
 });
 
+test('cruces: el % de "Sí" por facultad en el gráfico es el mismo de la tabla comparativa', async () => {
+  const { graficos } = await renderizar('../js/pages/comparativos.js', 'loadComparativosPage');
+  const g = graficos.find(x => x.id === 'cmp-rec-facultad').config.data;
+  const si = g.datasets.find(d => d.label === 'Sí');
+  assert.ok(si, 'serie Sí');
+  let revisadas = 0;
+  DL.FACULTADES.forEach(fac => {
+    const k = g.labels.findIndex(l => String(l).startsWith(fac));
+    if (k < 0) return;
+    const sub = R.filter(r => r.carreras.some(c => DL.getFacultadForCarrera(c) === fac));
+    const dist = Calc.distribucion(sub, r => r.recontratacion, DL.ESCALAS.recontratacion);
+    assert.equal(si.data[k], Calc.topBox(dist, ['Sí']).pct, fac);
+    revisadas++;
+  });
+  assert.equal(revisadas, DL.FACULTADES.length);
+});
+
 test('gráficos: ninguna etiqueta de categoría se salta y el eje de % termina en una marca', async () => {
   for (const [modulo, fn] of [['../js/pages/resumen.js', 'loadResumenPage'], ['../js/pages/resultados-generales.js', 'loadResultadosGeneralesPage'],
     ['../js/pages/cualitativo.js', 'loadCualitativoPage'], ['../js/pages/comparativos.js', 'loadComparativosPage'], ['../js/pages/ficha-tecnica.js', 'loadFichaTecnicaPage']]) {
@@ -567,4 +584,24 @@ test('carreras y facultades: fuera del menú y cada una con su página en enlace
     assert.ok(enlaces.includes(`(${r.n} ${r.n === 1 ? 'empleador' : 'empleadores'})`), `${r.ruta}: n en enlaces`);
   }
   assert.ok(leer('js/app.js').includes('window.VISTA_FIJA'), 'El router atiende la vista fija');
+});
+
+test('KPI y gráfico de barras: la suma de los segmentos positivos es el % del KPI (general, carreras y facultades)', async () => {
+  const { indicadores } = await import('../js/pages/_comun.js');
+  const grupos = [['General', R],
+    ...DL.FACULTADES.map(f => [f, R.filter(r => r.carreras.some(c => DL.getFacultadForCarrera(c) === f))]),
+    ...[...new Set(R.flatMap(r => r.carreras))].map(c => [c, R.filter(r => r.carreras.includes(c))])];
+  let revisados = 0;
+  for (const [nombre, sub] of grupos) {
+    if (!sub.length) continue;
+    const ind = indicadores(sub);
+    for (const [dist, kpi, pos] of [[ind.satisfaccion, ind.satisfaccionTop2, DL.POSITIVOS.satisfaccion],
+      [ind.comparacion, ind.comparacionTop2, DL.POSITIVOS.comparacion], [ind.recontratacion, ind.recontratacionSi, ['Sí']]]) {
+      const barras = dist.etiquetas.reduce((a, e, i) => a + (pos.includes(e) ? dist.porcentajes[i] : 0), 0);
+      assert.ok(casi(barras, kpi.pct, 1e-6), `${nombre}: barras ${barras} vs KPI ${kpi.pct}`);
+      assert.ok(casi(suma(dist.porcentajes), 100, 1e-6), `${nombre}: suma ${suma(dist.porcentajes)}`);
+    }
+    revisados++;
+  }
+  assert.ok(revisados >= 20, `solo ${revisados} grupos`);
 });

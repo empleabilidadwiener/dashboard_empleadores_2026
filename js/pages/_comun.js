@@ -120,17 +120,28 @@ export function indicadores(registros) {
   const competencias = Calc.matrizCompetencias(registros, DL.competencias, E.competencia, DL.POSITIVOS.competencia);
   const compTop2N = competencias.reduce((a, c) => a + c.top2n, 0);
   const compTotal = competencias.reduce((a, c) => a + c.total, 0);
+  // El gráfico usa los mismos segmentos que el KPI: así "Satisfecho + Muy satisfecho" en las
+  // barras da exactamente el % del KPI (sin esto, 76,9 + 19,2 = 96,1 frente a 96,2).
+  const conKpi = (dist, grupo) => {
+    const kpi = Calc.topBox(dist, grupo);
+    dist.porcentajes = kpi.porcentajesSegmentos;
+    return kpi;
+  };
+  const satisfaccionTop2 = conKpi(satisfaccion, DL.POSITIVOS.satisfaccion);
+  const comparacionTop2 = conKpi(comparacion, DL.POSITIVOS.comparacion);
+  const recontratacionSi = conKpi(recontratacion, ['Sí']);
+  const facilidadTop2 = conKpi(facilidad, DL.POSITIVOS.facilidad);
   return {
     n: registros.length,
     satisfaccion,
-    satisfaccionTop2: Calc.topBox(satisfaccion, DL.POSITIVOS.satisfaccion),
+    satisfaccionTop2,
     comparacion,
-    comparacionTop2: Calc.topBox(comparacion, DL.POSITIVOS.comparacion),
+    comparacionTop2,
     recontratacion,
-    recontratacionSi: Calc.topBox(recontratacion, ['Sí']),
+    recontratacionSi,
     facilidadTodos,
     facilidad,
-    facilidadTop2: Calc.topBox(facilidad, DL.POSITIVOS.facilidad),
+    facilidadTop2,
     competencias,
     // Valoración positiva global de competencias: todas las calificaciones Bueno/Excelente
     // sobre el total de calificaciones emitidas (12 competencias × empleadores).

@@ -1116,8 +1116,18 @@ Charts.datalabelsPlugin = {
                 ctx.textAlign = 'left';
                 ctx.fillText(label, segEnd + 4, element.y);
               } else {
-                ctx.textAlign = 'right';
-                ctx.fillText(label, segStart - 4, element.y);
+                // Sin espacio a la derecha (barra al 100%): a la izquierda quedaría encima del
+                // segmento vecino y parecería suyo. Se prueba con letra más chica dentro del
+                // propio tramo; si tampoco entra, el valor queda solo en el tooltip.
+                for (let tam = baseFontSize - 1; tam >= 9; tam--) {
+                  ctx.font = `700 ${tam}px ${baseFontFamily}`;
+                  if (ctx.measureText(label).width + 4 <= segWidth) {
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = contrastInsideColor;
+                    ctx.fillText(label, (segStart + segEnd) / 2, element.y);
+                    break;
+                  }
+                }
               }
             }
           } else {

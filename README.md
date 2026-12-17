@@ -69,6 +69,6 @@ node tools/anonimizar_base.js "ruta/a/Encuesta Empleadores Wiener 2026 - Base un
 ## Validación
 
 ```bash
-npm test             # 35 pruebas: cifras de la ficha, invariantes de redondeo, KPI, cruces, todas las páginas y enlaces.html
+npm test             # 37 pruebas: cifras de la ficha, invariantes de redondeo, KPI, cruces, todas las páginas y enlaces.html
 npm run verificar    # recalcula todo en Python, sin usar el código JS: carrera por carrera, puntajes, cruces y semanas
 ```

@@ -30,8 +30,8 @@ export function loadCualitativoPage(container, registros) {
     <div class="resumen-ejecutivo-wrapper">
       ${encabezado('Fortalezas y oportunidades de mejora', 'Respuestas abiertas (P9 y P10) agrupadas en categorías')}
       <div class="exec-charts-bottom exec-charts-bottom-2col">
-        ${panelGrafico('cu-fortalezas', 'P9. Fortalezas', `${fmtNum(fortalezas.personas)} empleadores · ${fmtNum(fortalezas.menciones)} menciones · % sobre empleadores`, Math.max(200, fortalezas.etiquetas.length * 26 + 30))}
-        ${panelGrafico('cu-mejoras', 'P10. Oportunidades de mejora', `${fmtNum(mejoras.personas)} empleadores · ${fmtNum(mejoras.menciones)} menciones · % sobre empleadores`, Math.max(200, mejoras.etiquetas.length * 26 + 30))}
+        ${panelGrafico('cu-fortalezas', 'P9. Fortalezas', `${fmtNum(fortalezas.personas)} empleadores · ${fmtNum(fortalezas.menciones)} menciones · % sobre empleadores`, Math.max(200, fortalezas.etiquetas.length * 32 + 30))}
+        ${panelGrafico('cu-mejoras', 'P10. Oportunidades de mejora', `${fmtNum(mejoras.personas)} empleadores · ${fmtNum(mejoras.menciones)} menciones · % sobre empleadores`, Math.max(200, mejoras.etiquetas.length * 32 + 30))}
       </div>
       ${hoja ? (difiere.length
         ? nota('Las categorías calculadas desde la base no coinciden con la hoja "Categorías": ' + esc(difiere.join('; ')), 'aviso')
