@@ -50,7 +50,14 @@
   font-family: 'Inter', sans-serif; font-size: 13px; color: #0a1b44; background: #fff;
 }
 
+.nav-item-carrera { padding-left: 18px; font-size: 13px; }
+.nav-item-carrera i { font-size: 14px; }
 .nav-item-carrera span:first-of-type { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+.nav-facultad {
+  padding: 8px 12px 2px 14px; font-size: 11px; font-weight: 700; letter-spacing: 0.4px;
+  text-transform: uppercase; color: rgba(255, 255, 255, 0.62);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 .nav-badge {
   margin-left: auto; font-size: 11px; font-weight: 700; color: #0a1b44; background: #07C8CC;
   border-radius: 999px; padding: 1px 8px; flex: none;

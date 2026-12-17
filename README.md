@@ -12,12 +12,16 @@ Usa el mismo diseño que la dashboard de egresados (`css/styles.css`, Chart.js, 
 | Fortalezas y Mejoras | Categorías de P9 y P10 y las respuestas textuales con filtros |
 | Comparativos y Cruces | Puntajes promedio, comparativo por facultad y carrera, mapa de calor de competencias y cruces entre preguntas |
 | Ficha Técnica | Universo, tasa de respuesta, margen de error, canales, respuestas por semana, menciones por carrera y preguntas múltiples |
-| Por facultad y carrera (ocultas) | Una página por carrera mencionada y una por facultad, en el orden Salud → Negocios → Ingeniería → Derecho. No están en el menú: se abren desde `enlaces.html` |
+| Por Carrera | Una pestaña en el menú por cada carrera mencionada, agrupadas por facultad en el orden Salud → Negocios → Ingeniería → Derecho, con su número de menciones |
 
-## Páginas ocultas por carrera y facultad
+## Páginas por carrera y facultad
 
-`enlaces.html` lista `facultad/<slug>/` y `carrera/<slug>/`. Cada una es una copia de `index.html` que fija su vista con
-`window.VISTA_FIJA`. Se generan con:
+La sección **Por Carrera** del menú lateral muestra una pestaña por cada carrera mencionada (las carreras sin menciones
+no aparecen), agrupadas por facultad en el orden Salud → Negocios → Ingeniería → Derecho. Se generan desde la base al
+cargar la dashboard y funcionan con rutas como `#carrera/<slug>`.
+
+Además, `enlaces.html` lista las páginas estáticas `facultad/<slug>/` y `carrera/<slug>/` para enlazar directamente
+cada vista. Cada una es una copia de `index.html` que fija su vista con `window.VISTA_FIJA`. Se generan con:
 
 ```bash
 node tools/generar_paginas_carrera.mjs

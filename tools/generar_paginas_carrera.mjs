@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// tools/generar_paginas_carrera.mjs — Genera las páginas ocultas por facultad y por carrera
+// tools/generar_paginas_carrera.mjs — Genera las páginas estáticas por facultad y por carrera
 // (facultad/<slug>/index.html y carrera/<slug>/index.html) y el índice enlaces.html,
 // con el mismo esquema que tools/generar_paginas_filtro.js de la dashboard de egresados.
 //

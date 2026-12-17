@@ -1,16 +1,17 @@
 // js/app.js — Router de la dashboard de empleadores (mismo esquema que la de egresados).
 // Las rutas usan el hash: #resumen, #comparativos, #ficha-tecnica, #carrera/<slug>, #facultad/<slug>.
-// Las vistas por carrera y facultad no aparecen en el menú: se abren desde enlaces.html,
-// que apunta a las páginas carrera/<slug>/ y facultad/<slug>/ (cada una fija su vista con window.VISTA_FIJA).
-import { loadResumenPage } from './pages/resumen.js?v=20261216b';
-import { loadFichaTecnicaPage } from './pages/ficha-tecnica.js?v=20261216b';
-import { loadResultadosGeneralesPage } from './pages/resultados-generales.js?v=20261216b';
-import { loadCarreraPage } from './pages/carrera.js?v=20261216b';
-import { loadCualitativoPage } from './pages/cualitativo.js?v=20261216b';
-import { loadComparativosPage } from './pages/comparativos.js?v=20261216b';
-import { rutasPorCarrera } from './rutas.js?v=20261216b';
+// Las carreras mencionadas aparecen como pestañas en el menú (sección "Por Carrera"), agrupadas
+// por facultad en el orden Salud → Negocios → Ingeniería → Derecho. Las páginas estáticas
+// carrera/<slug>/ y facultad/<slug>/ (con window.VISTA_FIJA) siguen disponibles para enlaces directos.
+import { loadResumenPage } from './pages/resumen.js?v=20261216c';
+import { loadFichaTecnicaPage } from './pages/ficha-tecnica.js?v=20261216c';
+import { loadResultadosGeneralesPage } from './pages/resultados-generales.js?v=20261216c';
+import { loadCarreraPage } from './pages/carrera.js?v=20261216c';
+import { loadCualitativoPage } from './pages/cualitativo.js?v=20261216c';
+import { loadComparativosPage } from './pages/comparativos.js?v=20261216c';
+import { rutasPorCarrera } from './rutas.js?v=20261216c';
 
-const DATA_URL = 'data/base_empleadores.xlsx?v=20261216b';
+const DATA_URL = 'data/base_empleadores.xlsx?v=20261216c';
 
 const App = {
   currentPage: 'resumen',
@@ -31,6 +32,7 @@ const App = {
         this.navigateTo(vistaFija, false);
         return;
       }
+      this.renderNavCarreras();
       this.setupNavigation();
       window.addEventListener('hashchange', () => this.navigateTo(this.paginaDesdeHash(), false));
       this.navigateTo(this.paginaDesdeHash(), false);
@@ -49,9 +51,31 @@ const App = {
     return h || 'resumen';
   },
 
-  /** Rutas por facultad y carrera (sin menú). Se omiten las carreras sin menciones. */
+  /** Rutas por facultad y carrera. Se omiten las carreras sin menciones. */
   registrarRutasCarrera() {
-    rutasPorCarrera(window.DataLoader).forEach(r => { this.rutasCarrera[r.ruta] = { tipo: r.tipo, nombre: r.nombre }; });
+    this.rutas = rutasPorCarrera(window.DataLoader);
+    this.rutas.forEach(r => { this.rutasCarrera[r.ruta] = { tipo: r.tipo, nombre: r.nombre }; });
+  },
+
+  /** Pestañas del menú: una por carrera mencionada, agrupadas por facultad en el orden pedido. */
+  renderNavCarreras() {
+    const cont = document.getElementById('nav-carreras');
+    if (!cont || !this.rutas) return;
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    let html = '<div class="nav-section">Por Carrera</div>';
+    this.rutas.forEach(r => {
+      if (r.tipo === 'facultad') {
+        html += `<div class="nav-facultad">${esc(r.nombre)}</div>`;
+        return;
+      }
+      const etiqueta = `${r.n} ${r.n === 1 ? 'empleador' : 'empleadores'}`;
+      html += `<a href="#${esc(r.ruta)}" class="nav-item nav-item-carrera" data-page="${esc(r.ruta)}" title="${esc(r.nombre)} (${etiqueta})">
+        <i class="fas fa-graduation-cap"></i>
+        <span>${esc(r.nombre)}</span>
+        <span class="nav-badge">${r.n}</span>
+      </a>`;
+    });
+    cont.innerHTML = html;
   },
 
   setupNavigation() {

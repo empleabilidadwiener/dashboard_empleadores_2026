@@ -1,9 +1,9 @@
-// js/rutas.js — Vistas ocultas por facultad y carrera (no van en el menú).
+// js/rutas.js — Vistas por facultad y carrera (el menú las usa para las pestañas Por Carrera).
 
 /**
- * Lista de vistas ocultas en el orden pedido (Salud, Negocios, Ingeniería, Derecho):
+ * Lista de vistas en el orden pedido (Salud, Negocios, Ingeniería, Derecho):
  * cada facultad seguida de sus carreras mencionadas, de más a menos menciones.
- * La usan el router y tools/generar_paginas_carrera.mjs (enlaces.html).
+ * La usan el router (menú Por Carrera) y tools/generar_paginas_carrera.mjs (enlaces.html).
  */
 export function rutasPorCarrera(DL) {
   const rutas = [];

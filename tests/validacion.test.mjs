@@ -557,16 +557,20 @@ test('cruces: ningún grupo con menos de 5 casos y cada barra suma 100%', async 
 });
 
 // ---------------------------------------------------------------------------
-// 5. Páginas ocultas por carrera y facultad (enlaces.html)
+// 5. Pestañas por carrera en el menú y páginas estáticas por carrera y facultad (enlaces.html)
 // ---------------------------------------------------------------------------
-test('carreras y facultades: fuera del menú y cada una con su página en enlaces.html', async () => {
+test('carreras y facultades: pestañas Por Carrera en el menú y cada una con su página en enlaces.html', async () => {
   const fs = require('node:fs');
   const leer = (p) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf-8');
   const { rutasPorCarrera } = await import('../js/rutas.js');
   const { MARCA } = await import('../tools/generar_paginas_carrera.mjs');
   const rutas = rutasPorCarrera(DL);
   const index = leer('index.html');
-  assert.ok(!/nav-carreras|href="#carrera\/|href="#facultad\//.test(index), 'El menú no debe listar carreras ni facultades');
+  const app = leer('js/app.js');
+  assert.ok(index.includes('id="nav-carreras"'), 'El menú debe tener el contenedor de las pestañas por carrera');
+  assert.ok(app.includes('nav-section">Por Carrera'), 'El menú debe mostrar la sección Por Carrera');
+  assert.ok(app.includes('nav-item-carrera') && app.includes('nav-badge'), 'Cada carrera debe ser una pestaña con sus menciones');
+  assert.ok(app.includes('this.renderNavCarreras()'), 'El router debe dibujar las pestañas al cargar la base');
   assert.ok(!/href="[^"]*enlaces\.html/.test(index), 'index.html no enlaza a enlaces.html');
   assert.equal(rutas.filter(r => r.tipo === 'carrera').length, 16);
   assert.deepEqual(rutas.filter(r => r.tipo === 'facultad').map(r => r.nombre), ['Ciencias de la Salud', 'Negocios', 'Ingeniería', 'Derecho y Ciencia Política']);
